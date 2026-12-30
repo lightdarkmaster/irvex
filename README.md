@@ -27,6 +27,13 @@ AC brand/model was not supplied, so the AC implementation is provisional.
 The Phase 1 test signal remains a diagnostic carrier burst, not a device
 command.
 
+**Design refresh (in progress):** the token system and Home screen slice are
+implemented (deep charcoal, Ember accent, Plus Jakarta Sans, Fluent Emoji 3D
+category art, Lucide line icons, collapsing glass nav bar, bento grid and
+floating glass dock). Remaining screens, app icon and splash are queued for
+subsequent passes. Tokens, icon audit and previews:
+[`docs/design-tokens.md`](docs/design-tokens.md).
+
 - Phase 4–6 features, catalog provenance, checks and known limits:
   [`docs/phase-4-6.md`](docs/phase-4-6.md)
 - Historical Phase 3 review build:
@@ -203,7 +210,7 @@ The debug APK is written to `build/app/outputs/flutter-apk/app-debug.apk`.
 Full details, catalog tables and limitations are in
 [`docs/phase-4-6.md`](docs/phase-4-6.md).
 
-1. Run `flutter analyze` (zero issues) and `flutter test` (167 tests), then
+1. Run `flutter analyze` (zero issues) and `flutter test` (173 tests), then
    `flutter build apk --debug`.
 2. Launch the app on the phone. Home opens in dark mode with three seeded
    sample remotes grouped under Living Room, Bedroom and Kitchen; the Samsung
