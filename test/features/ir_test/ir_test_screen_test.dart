@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:irvex/app/app.dart';
+import 'package:irvex/app/theme/app_theme.dart';
 import 'package:irvex/core/ir/ir_bridge.dart';
 import 'package:irvex/core/ir/ir_bridge_provider.dart';
 import 'package:irvex/features/ir_test/application/ir_test_controller.dart';
 import 'package:irvex/features/ir_test/domain/diagnostic_burst.dart';
+import 'package:irvex/features/ir_test/presentation/ir_test_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fake_ir_bridge.dart';
@@ -26,7 +27,14 @@ Future<ProviderContainer> _pumpApp(
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
-    UncontrolledProviderScope(container: container, child: const IrvexApp()),
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.dark,
+        home: const IrTestScreen(),
+      ),
+    ),
   );
   await tester.pumpAndSettle();
   return container;

@@ -652,10 +652,12 @@ class _HowToCard extends StatelessWidget {
             children: [
               Icon(Icons.lightbulb_outline_rounded, color: colors.primary),
               const SizedBox(width: 8),
-              Text(
-                'How to check the emitter',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  'How to check the emitter',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
