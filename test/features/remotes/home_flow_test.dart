@@ -7,6 +7,7 @@ import 'package:irvex/features/remotes/application/saved_remotes_controller.dart
 import 'package:irvex/features/remotes/application/setup_controller.dart';
 import 'package:irvex/features/remotes/data/saved_remotes_repository.dart';
 import 'package:irvex/features/remotes/domain/device_category.dart';
+import 'package:irvex/features/remotes/domain/saved_remote.dart';
 import 'package:irvex/features/remotes/presentation/shared/remote_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,12 +81,13 @@ void main() {
         repository: InMemorySavedRemotesRepository.seeded(),
       );
 
-      expect(find.text('My remotes'), findsOneWidget);
+      expect(find.text('Remotes'), findsOneWidget);
       expect(find.byKey(const Key('add-remote-button')), findsOneWidget);
       expect(find.byKey(const Key('open-macros')), findsOneWidget);
       expect(find.byKey(const Key('open-backup')), findsOneWidget);
       expect(find.text('Favorites'), findsOneWidget);
-      expect(find.text('Living Room'), findsOneWidget);
+      // The favorite card shows its room label and the room section repeats it.
+      expect(find.text('Living Room'), findsNWidgets(2));
       expect(find.text('Bedroom'), findsOneWidget);
       // The favorite remote appears in Favorites and in its room.
       expect(find.text('Living Room TV'), findsNWidgets(2));
@@ -96,7 +98,7 @@ void main() {
         find.byKey(const Key('favorite-button-sample-bedroom-tv')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('My remotes'), findsOneWidget);
+      expect(find.text('Remotes'), findsOneWidget);
       expect(find.text('Bedroom TV'), findsWidgets);
       expect(
         container
@@ -133,11 +135,11 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('My remotes'),
+        find.text('Remotes'),
         -180,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('My remotes'), findsOneWidget);
+      expect(find.text('Remotes'), findsOneWidget);
 
       // The Phase 1 hardware test remains reachable from Home.
       await tester.tap(find.byKey(const Key('open-ir-test')));
@@ -364,9 +366,9 @@ void main() {
       expect(saved.single.brand, 'Samsung');
       expect(saved.single.model, 'BN59-01301A');
       expect(saved.single.codeSetId, 'tv-samsung-bn59-01301a');
-      expect(find.text('My remotes'), findsOneWidget);
+      expect(find.text('Remotes'), findsOneWidget);
       expect(find.text('Favorites'), findsOneWidget);
-      expect(find.text('Home Theater'), findsOneWidget);
+      expect(find.text('Home Theater'), findsWidgets);
       expect(find.text('Cinema TV'), findsNWidgets(2));
 
       // Tapping the saved card opens it directly; no save prompt or save bar.
@@ -419,6 +421,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'home uses compact bento tiles for rooms with several remotes at 360dp',
+    (tester) async {
+      const remotes = <SavedRemote>[
+        SavedRemote(
+          id: 'den-samsung',
+          name: 'Den TV',
+          category: DeviceCategory.tv,
+          brand: 'Samsung',
+          model: 'BN59-01301A',
+          codeSetId: 'tv-samsung-bn59-01301a',
+          room: 'Den',
+          isFavorite: true,
+        ),
+        SavedRemote(
+          id: 'den-lg',
+          name: 'Den LG',
+          category: DeviceCategory.tv,
+          brand: 'LG',
+          model: '24LJ4840',
+          codeSetId: 'tv-lg-24lj4840',
+          room: 'Den',
+          isFavorite: false,
+        ),
+        SavedRemote(
+          id: 'den-tcl',
+          name: 'Den TCL',
+          category: DeviceCategory.tv,
+          brand: 'TCL',
+          model: '50S423',
+          codeSetId: 'tv-tcl-50s423',
+          room: 'Den',
+          isFavorite: false,
+        ),
+      ];
+      await _pumpApp(
+        tester,
+        repository: InMemorySavedRemotesRepository(initial: remotes),
+        size: const Size(360, 780),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Den TV'), findsNWidgets(2));
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Den TCL'),
+        160,
+        scrollable: scrollable,
+      );
+      expect(find.byKey(const Key('remote-card-den-samsung')), findsWidgets);
+      expect(find.byKey(const Key('remote-card-den-lg')), findsOneWidget);
+      expect(find.byKey(const Key('remote-card-den-tcl')), findsOneWidget);
+      expect(find.text('Den LG'), findsOneWidget);
+      expect(find.text('Den TCL'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('saved card flies its emblem via a unique Hero into the remote', (
     tester,

@@ -1,7 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../app/theme/theme_mode_provider.dart';
+import '../../../../app/widgets/app_backdrop.dart';
+import '../../../../app/widgets/device_artwork.dart';
+import '../../../../app/widgets/glass_surface.dart';
+import '../../../../app/widgets/lucide_icon.dart';
+import '../../../../app/widgets/pressable.dart';
 import '../../../../core/settings/ui_settings.dart';
 import '../../../backup/presentation/backup_screen.dart';
 import '../../../ir_test/presentation/ir_test_screen.dart';
@@ -15,109 +22,559 @@ import '../../domain/saved_remote.dart';
 import '../custom/custom_remote_screens.dart';
 import '../remote_destination.dart';
 import '../setup/category_screen.dart';
-import '../shared/category_visuals.dart';
 import '../shared/remote_page_route.dart';
-import '../shared/status_views.dart';
 
-/// Home: large "Add remote" button, favorites, and saved remote cards grouped
-/// by room.
-class HomeScreen extends ConsumerWidget {
+/// Home: bento-style remote hub with a collapsing glass navigation bar,
+/// large favorite cards, compact room cards and a floating glass dock.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToTop() {
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: AppMotion.medium,
+        curve: AppMotion.emphasized,
+      );
+    }
+  }
+
+  void _startAddRemote() {
+    ref.read(setupControllerProvider.notifier).reset();
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const CategoryScreen()));
+  }
+
+  void _openMacros() {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const MacrosScreen()));
+  }
+
+  void _openBackup() {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const BackupScreen()));
+  }
+
+  void _openIrTest() {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const IrTestScreen()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final catalogAsync = ref.watch(codeCatalogProvider);
     final remotesAsync = ref.watch(savedRemotesProvider);
     final themeMode = ref.watch(themeModeProvider);
 
-    Widget body;
-    if (catalogAsync.isLoading || remotesAsync.isLoading) {
-      body = const FriendlyLoadingView(message: 'Loading your remotes…');
-    } else if (catalogAsync.hasError || remotesAsync.hasError) {
-      body = FriendlyErrorView(
-        title: 'Couldn’t load your remotes',
-        message: 'The local code library or saved remotes could not be loaded. Check the bundled sample catalog or try again.',
-        onRetry: () {
-          ref.invalidate(codeCatalogProvider);
-          ref.invalidate(savedRemotesProvider);
-        },
-      );
-    } else {
-      body = _HomeContent(
-        catalog: catalogAsync.requireValue,
-        remotes: remotesAsync.requireValue,
-      );
+    final isLoading = catalogAsync.isLoading || remotesAsync.isLoading;
+    final hasError = catalogAsync.hasError || remotesAsync.hasError;
+    final remotes = remotesAsync.value;
+    final showData = !isLoading && !hasError && remotes != null;
+
+    String? subtitle;
+    if (showData) {
+      final rooms = remotes.map((remote) => remote.room).toSet().length;
+      subtitle =
+          '${remotes.length} ${remotes.length == 1 ? 'remote' : 'remotes'} · '
+          '$rooms ${rooms == 1 ? 'room' : 'rooms'}';
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [colors.primary, colors.tertiary],
-                ),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(
-                Icons.settings_remote_rounded,
-                size: 20,
-                color: colors.onPrimary,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Text('IRVEX'),
-          ],
-        ),
-        actions: [
-          IconButton(
-            key: const Key('theme-mode-toggle'),
-            tooltip: themeMode == ThemeMode.dark
-                ? 'Switch to light theme'
-                : 'Switch to dark theme',
-            onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
-            icon: Icon(
-              themeMode == ThemeMode.dark
-                  ? Icons.light_mode_rounded
-                  : Icons.dark_mode_rounded,
-            ),
-          ),
-          IconButton(
-            key: const Key('open-ir-test'),
-            tooltip: 'IR hardware test',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const IrTestScreen()),
-              );
+    final slivers = <Widget>[
+      _buildNavBar(context: context, themeMode: themeMode, subtitle: subtitle),
+      if (isLoading)
+        const SliverFillRemaining(hasScrollBody: false, child: _HomeLoading())
+      else if (hasError)
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _HomeError(
+            onRetry: () {
+              ref.invalidate(codeCatalogProvider);
+              ref.invalidate(savedRemotesProvider);
             },
-            icon: const Icon(Icons.sensors_rounded),
           ),
-          const SizedBox(width: 4),
+        )
+      else
+        ..._buildHomeSlivers(
+          context,
+          catalogAsync.requireValue,
+          remotesAsync.requireValue,
+        ),
+    ];
+
+    return Scaffold(
+      extendBody: true,
+      backgroundColor: colors.surface,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: AppBackdrop()),
+          CustomScrollView(
+            key: const Key('home-scroll'),
+            controller: _scrollController,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: slivers,
+          ),
+          Positioned(
+            left: AppSpacing.s16,
+            right: AppSpacing.s16,
+            bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.s16,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: _FloatingDock(
+                  onHome: _scrollToTop,
+                  onMacros: _openMacros,
+                  onBackup: _openBackup,
+                  onIrTest: _openIrTest,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
-      body: SafeArea(top: false, child: body),
+    );
+  }
+
+  Widget _buildNavBar({
+    required BuildContext context,
+    required ThemeMode themeMode,
+    required String? subtitle,
+  }) {
+    final brightness = Theme.of(context).brightness;
+    final dark = brightness == Brightness.dark;
+    return SliverAppBar(
+      pinned: true,
+      stretch: false,
+      expandedHeight: AppSizes.navExpandedHeight,
+      toolbarHeight: AppSizes.navToolbarHeight,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      automaticallyImplyLeading: false,
+      leadingWidth: 0,
+      systemOverlayStyle: dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      flexibleSpace: LayoutBuilder(
+        builder: (context, constraints) {
+          final topPadding = MediaQuery.paddingOf(context).top;
+          final collapsed = AppSizes.navToolbarHeight + topPadding;
+          final expanded = AppSizes.navExpandedHeight + topPadding;
+          final t =
+              ((constraints.maxHeight - collapsed) / (expanded - collapsed))
+                  .clamp(0.0, 1.0);
+          final colors = Theme.of(context).colorScheme;
+          final brandOpacity = ((t - 0.25) / 0.6).clamp(0.0, 1.0);
+          final subtitleOpacity = ((t - 0.45) / 0.55).clamp(0.0, 1.0);
+
+          // One title travels from the expanded baseline into the compact
+          // toolbar while scaling from 32 to 20 — no duplicate hidden text.
+          final titleFontSize = 20 + 12 * t;
+          final titleHeight = titleFontSize * (1.3 - 0.175 * t);
+          final collapsedCenterY = topPadding + AppSizes.navToolbarHeight / 2;
+          final collapsedTop = collapsedCenterY - titleHeight / 2;
+          final expandedTop =
+              constraints.maxHeight - AppSpacing.s16 - titleHeight;
+          final titleTop = collapsedTop + (expandedTop - collapsedTop) * t;
+          final titleStyle = AppTypography.title.copyWith(
+            color: colors.onSurface,
+            fontSize: titleFontSize,
+            height: 1.3 - 0.175 * t,
+            fontWeight: FontWeight.lerp(FontWeight.w700, FontWeight.w800, t),
+            letterSpacing: -0.3 - 0.5 * t,
+          );
+
+          return GlassBarFill(
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned(
+                  top: topPadding + AppSpacing.s16,
+                  left: AppSpacing.s16,
+                  right: AppSpacing.s64,
+                  child: Opacity(
+                    opacity: brandOpacity,
+                    child: const _BrandMark(),
+                  ),
+                ),
+                if (subtitle != null)
+                  Positioned(
+                    left: AppSpacing.s16,
+                    right: AppSpacing.s16,
+                    bottom: AppSpacing.s64,
+                    child: Opacity(
+                      opacity: subtitleOpacity,
+                      child: Transform.translate(
+                        offset: Offset(0, (1 - t) * AppSpacing.s8),
+                        child: Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.label.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  top: titleTop,
+                  left: AppSpacing.s16,
+                  right: AppSpacing.s64,
+                  child: Text(
+                    'Remotes',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: titleStyle,
+                  ),
+                ),
+                Positioned(
+                  top: topPadding + (AppSizes.navToolbarHeight - 48) / 2,
+                  right: AppSpacing.s8,
+                  child: _NavIconButton(
+                    key: const Key('theme-mode-toggle'),
+                    tooltip: themeMode == ThemeMode.dark
+                        ? 'Switch to light theme'
+                        : 'Switch to dark theme',
+                    icon: themeMode == ThemeMode.dark
+                        ? AppLucide.sun
+                        : AppLucide.moon,
+                    onTap: () => ref.read(themeModeProvider.notifier).toggle(),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _buildHomeSlivers(
+    BuildContext context,
+    CodeCatalog catalog,
+    List<SavedRemote> remotes,
+  ) {
+    final slivers = <Widget>[
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s16,
+          AppSpacing.s16,
+          AppSpacing.s16,
+          0,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: _AddRemoteTile(
+            key: const Key('add-remote-button'),
+            onTap: _startAddRemote,
+          ),
+        ),
+      ),
+    ];
+
+    if (remotes.isEmpty) {
+      slivers.add(const SliverToBoxAdapter(child: _EmptyHomeState()));
+      return slivers;
+    }
+
+    slivers.add(
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s16,
+          0,
+          AppSpacing.s16,
+          AppSizes.listBottomInset,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: _HomeSections(catalog: catalog, remotes: remotes),
+        ),
+      ),
+    );
+    return slivers;
+  }
+}
+
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: AppSpacing.s8,
+          height: AppSpacing.s8,
+          decoration: const BoxDecoration(
+            color: AppColors.accent,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.s8),
+        Text(
+          'IRVEX',
+          style: AppTypography.overline.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _HomeContent extends ConsumerWidget {
-  const _HomeContent({required this.catalog, required this.remotes});
+class _NavIconButton extends StatelessWidget {
+  const _NavIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final AppLucide icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final dark = brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: PressableScale(
+        onTap: onTap,
+        semanticLabel: tooltip,
+        pressedScale: 0.94,
+        child: SizedBox(
+          width: AppSizes.touchTarget,
+          height: AppSizes.touchTarget,
+          child: Center(
+            child: Container(
+              width: AppSpacing.s40,
+              height: AppSpacing.s40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: dark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : Colors.black.withValues(alpha: 0.04),
+                border: Border.all(
+                  color: AppColors.glassBorder(brightness),
+                  width: 0.9,
+                ),
+              ),
+              child: LucideIcon(icon, size: 18, color: colors.onSurface),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddRemoteTile extends ConsumerWidget {
+  const _AddRemoteTile({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final flatMode = ref.watch(
+      uiSettingsProvider.select((settings) => settings.flatMode),
+    );
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: 'Add a remote',
+      child: Container(
+        height: AppSizes.addTileHeight,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          boxShadow: flatMode
+              ? null
+              : [
+                  BoxShadow(
+                    color: AppColors.accent.withValues(alpha: 0.24),
+                    blurRadius: 24,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: AppSpacing.s40,
+              height: AppSpacing.s40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.onAccent.withValues(alpha: 0.12),
+              ),
+              child: const LucideIcon(
+                AppLucide.plus,
+                size: 20,
+                color: AppColors.onAccent,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s16),
+            Expanded(
+              child: Text(
+                'Add a remote',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.title.copyWith(color: AppColors.onAccent),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s8),
+            const LucideIcon(
+              AppLucide.arrowUpRight,
+              size: 20,
+              color: AppColors.onAccent,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeLoading extends StatelessWidget {
+  const _HomeLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s16,
+        AppSpacing.s16,
+        AppSizes.listBottomInset,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(
+            width: AppSpacing.s24,
+            height: AppSpacing.s24,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.4,
+              color: AppColors.accent,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          Text(
+            'Loading your remotes…',
+            textAlign: TextAlign.center,
+            style: AppTypography.body.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeError extends StatelessWidget {
+  const _HomeError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s32,
+        AppSpacing.s16,
+        AppSizes.listBottomInset,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'Couldn’t load your remotes',
+            textAlign: TextAlign.center,
+            style: AppTypography.title.copyWith(color: colors.onSurface),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            'The local code library or saved remotes could not be read.',
+            textAlign: TextAlign.center,
+            style: AppTypography.body.copyWith(color: colors.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.s24),
+          FilledButton(
+            key: const Key('retry-button'),
+            onPressed: onRetry,
+            child: const Text('Try again'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyHomeState extends StatelessWidget {
+  const _EmptyHomeState();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      key: const Key('home-empty-state'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s48,
+        AppSpacing.s16,
+        AppSizes.listBottomInset,
+      ),
+      child: Column(
+        children: [
+          const EmptyRemoteArtwork(),
+          const SizedBox(height: AppSpacing.s24),
+          Text(
+            'No remotes yet',
+            textAlign: TextAlign.center,
+            style: AppTypography.title.copyWith(color: colors.onSurface),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            'Add your first remote to get started.',
+            textAlign: TextAlign.center,
+            style: AppTypography.body.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeSections extends ConsumerWidget {
+  const _HomeSections({required this.catalog, required this.remotes});
 
   final CodeCatalog catalog;
   final List<SavedRemote> remotes;
-
-  void _startAddRemote(BuildContext context, WidgetRef ref) {
-    ref.read(setupControllerProvider.notifier).reset();
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const CategoryScreen()));
-  }
 
   Future<void> _toggleFavorite(
     BuildContext context,
@@ -177,8 +634,6 @@ class _HomeContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final favorites = remotes.where((remote) => remote.isFavorite).toList();
     final grouped = <String, List<SavedRemote>>{};
     for (final remote in remotes) {
@@ -193,233 +648,234 @@ class _HomeContent extends ConsumerWidget {
       ...extraRooms,
     ];
 
-    final children = <Widget>[
-      Text(
-        'My remotes',
-        style: theme.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.5,
-        ),
-      ),
-      const SizedBox(height: 5),
-      Text(
-        remotes.isEmpty
-            ? 'Your smart-home remotes live here, grouped by room.'
-            : '${remotes.length} ${remotes.length == 1 ? 'remote' : 'remotes'} across ${orderedRooms.length} ${orderedRooms.length == 1 ? 'room' : 'rooms'} · tap a card to open it.',
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: colors.onSurfaceVariant,
-          height: 1.4,
-        ),
-      ),
-      const SizedBox(height: 18),
-      SizedBox(
-        height: 58,
-        width: double.infinity,
-        child: FilledButton.icon(
-          key: const Key('add-remote-button'),
-          onPressed: () => _startAddRemote(context, ref),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(58),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            textStyle: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.1,
-            ),
-          ),
-          icon: const Icon(Icons.add_rounded, size: 25),
-          label: const Text('Add remote'),
-        ),
-      ),
-      const SizedBox(height: 12),
-      Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              key: const Key('open-macros'),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const MacrosScreen()),
-              ),
-              icon: const Icon(Icons.auto_awesome_motion_rounded, size: 19),
-              label: const Text('Macros'),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: OutlinedButton.icon(
-              key: const Key('open-backup'),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
-              ),
-              icon: const Icon(Icons.inventory_2_outlined, size: 19),
-              label: const Text('Backup'),
-            ),
-          ),
-        ],
-      ),
-    ];
+    final sections = <Widget>[];
 
-    if (remotes.isEmpty) {
-      children.add(
-        FriendlyEmptyView(
-          key: const Key('home-empty-state'),
-          icon: Icons.settings_remote_rounded,
-          iconColor: colors.primary,
-          title: 'No remotes yet',
-          message: 'Tap the big Add remote button to pick a device, test real code sets, and save your first remote to a room.',
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 34),
-        ),
-      );
-    } else {
-      if (favorites.isNotEmpty) {
-        children
-          ..add(const SizedBox(height: 24))
-          ..add(
-            const _SectionHeader(
-              icon: Icons.star_rounded,
-              iconColor: Color(0xFFF5B942),
-              title: 'Favorites',
-            ),
-          )
-          ..add(const SizedBox(height: 10))
-          ..add(
-            _RemoteGrid(
-              remotes: favorites,
-              heroTagPrefix: 'favorite',
-              onTap: (remote, heroTag) =>
-                  _openRemote(context, ref, remote, heroTag),
-              onToggleFavorite: (remote) =>
-                  _toggleFavorite(context, ref, remote),
-            ),
-          );
-      }
+    if (favorites.isNotEmpty) {
+      sections
+        ..add(const SizedBox(height: AppSpacing.s24))
+        ..add(
+          _SectionHeader(
+            title: 'Favorites',
+            count: favorites.length,
+            accent: AppColors.accent,
+          ),
+        )
+        ..add(const SizedBox(height: AppSpacing.s8));
 
-      for (final room in orderedRooms) {
-        final roomRemotes = grouped[room]!;
-        children
-          ..add(const SizedBox(height: 24))
-          ..add(
-            _SectionHeader(
-              icon: Icons.meeting_room_rounded,
-              iconColor: colors.primary,
-              title: room,
-              count: roomRemotes.length,
-            ),
-          )
-          ..add(const SizedBox(height: 10))
-          ..add(
-            _RemoteGrid(
-              remotes: roomRemotes,
-              heroTagPrefix: 'room',
-              onTap: (remote, heroTag) =>
-                  _openRemote(context, ref, remote, heroTag),
-              onToggleFavorite: (remote) =>
-                  _toggleFavorite(context, ref, remote),
-            ),
-          );
+      for (var index = 0; index < favorites.length; index++) {
+        final remote = favorites[index];
+        final heroTag = 'remote-favorite-${remote.id}';
+        if (index > 0) {
+          sections.add(const SizedBox(height: AppSpacing.s16));
+        }
+        sections.add(
+          _FavoriteRemoteCard(
+            remote: remote,
+            heroTag: heroTag,
+            onTap: () => _openRemote(context, ref, remote, heroTag),
+            onToggleFavorite: () => _toggleFavorite(context, ref, remote),
+          ),
+        );
       }
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: children,
+    for (final room in orderedRooms) {
+      final roomRemotes = grouped[room]!;
+      sections
+        ..add(const SizedBox(height: AppSpacing.s24))
+        ..add(
+          _SectionHeader(
+            title: room,
+            count: roomRemotes.length,
+            accent: AppColors.categoryTint(roomRemotes.first.category),
+          ),
+        )
+        ..add(const SizedBox(height: AppSpacing.s8));
+
+      if (roomRemotes.length == 1) {
+        final remote = roomRemotes.first;
+        final heroTag = 'remote-room-${remote.id}';
+        sections.add(
+          _CompactRemoteRow(
+            remote: remote,
+            heroTag: heroTag,
+            onTap: () => _openRemote(context, ref, remote, heroTag),
+            onToggleFavorite: () => _toggleFavorite(context, ref, remote),
+          ),
+        );
+      } else {
+        sections.add(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final tileWidth = (constraints.maxWidth - AppSpacing.s16) / 2;
+              return Wrap(
+                spacing: AppSpacing.s16,
+                runSpacing: AppSpacing.s16,
+                children: [
+                  for (final remote in roomRemotes)
+                    Builder(
+                      builder: (context) {
+                        final heroTag = 'remote-room-${remote.id}';
+                        return SizedBox(
+                          width: tileWidth,
+                          height: AppSizes.compactTileHeight,
+                          child: _CompactRemoteTile(
+                            remote: remote,
+                            heroTag: heroTag,
+                            onTap: () =>
+                                _openRemote(context, ref, remote, heroTag),
+                            onToggleFavorite: () =>
+                                _toggleFavorite(context, ref, remote),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              );
+            },
+          ),
+        );
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: sections,
     );
   }
 }
 
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({
-    required this.icon,
-    required this.iconColor,
     required this.title,
-    this.count,
+    required this.count,
+    required this.accent,
   });
 
-  final IconData icon;
-  final Color iconColor;
   final String title;
-  final int? count;
+  final int count;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Icon(icon, color: iconColor, size: 21),
-        const SizedBox(width: 8),
+        Container(
+          width: AppSpacing.s8,
+          height: AppSpacing.s8,
+          decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: AppSpacing.s8),
         Expanded(
           child: Text(
             title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.1,
-            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.title.copyWith(color: colors.onSurface),
           ),
         ),
-        if (count != null)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              '$count',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+        const SizedBox(width: AppSpacing.s8),
+        Text(
+          '$count',
+          style: AppTypography.labelStrong.copyWith(
+            color: colors.onSurfaceVariant,
           ),
+        ),
       ],
     );
   }
 }
 
-class _RemoteGrid extends StatelessWidget {
-  const _RemoteGrid({
-    required this.remotes,
-    required this.heroTagPrefix,
+class _FavoriteButton extends StatelessWidget {
+  const _FavoriteButton({
+    super.key,
+    required this.isFavorite,
+    required this.remoteName,
     required this.onTap,
-    required this.onToggleFavorite,
   });
 
-  final List<SavedRemote> remotes;
-  final String heroTagPrefix;
-  final void Function(SavedRemote remote, Object heroTag) onTap;
-  final ValueChanged<SavedRemote> onToggleFavorite;
+  final bool isFavorite;
+  final String remoteName;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: remotes.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        mainAxisExtent: 158,
+    final colors = Theme.of(context).colorScheme;
+    final tooltip = isFavorite
+        ? 'Remove $remoteName from favorites'
+        : 'Add $remoteName to favorites';
+    return Tooltip(
+      message: tooltip,
+      child: PressableScale(
+        onTap: onTap,
+        semanticLabel: tooltip,
+        pressedScale: 0.9,
+        child: SizedBox(
+          width: AppSizes.touchTarget,
+          height: AppSizes.touchTarget,
+          child: Center(
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.emphasized,
+              width: AppSpacing.s40,
+              height: AppSpacing.s40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isFavorite
+                    ? AppColors.accent.withValues(alpha: 0.14)
+                    : colors.surfaceContainerHigh.withValues(alpha: 0.5),
+                border: Border.all(
+                  color: isFavorite
+                      ? AppColors.accent.withValues(alpha: 0.35)
+                      : colors.outlineVariant,
+                  width: 0.9,
+                ),
+              ),
+              child: LucideIcon(
+                isFavorite ? AppLucide.starFilled : AppLucide.star,
+                size: 18,
+                color: isFavorite ? AppColors.accent : colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
       ),
-      itemBuilder: (context, index) {
-        final remote = remotes[index];
-        final heroTag = 'remote-$heroTagPrefix-${remote.id}';
-        return _RemoteCard(
-          remote: remote,
-          heroTag: heroTag,
-          onTap: () => onTap(remote, heroTag),
-          onToggleFavorite: () => onToggleFavorite(remote),
-        );
-      },
     );
   }
 }
 
-class _RemoteCard extends StatelessWidget {
-  const _RemoteCard({
+class _CardTintBloom extends StatelessWidget {
+  const _CardTintBloom({required this.tint, required this.size});
+
+  final Color tint;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [
+              tint.withValues(alpha: 0.20),
+              tint.withValues(alpha: 0.05),
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.5, 1.0],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FavoriteRemoteCard extends StatelessWidget {
+  const _FavoriteRemoteCard({
     required this.remote,
     required this.heroTag,
     required this.onTap,
@@ -433,78 +889,402 @@ class _RemoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     final category = remote.category;
-    return SurfaceCard(
+    final tint = AppColors.categoryTint(category);
+    return PressableScale(
       key: Key('remote-card-${remote.id}'),
-      padding: const EdgeInsets.fromLTRB(12, 8, 6, 12),
-      borderRadius: 22,
       onTap: onTap,
       semanticLabel:
           '${remote.name}, ${category.label}, ${remote.brand} ${remote.model}, ${remote.room}${remote.isFavorite ? ', favorite' : ''}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: GlassSurface(
+        radius: AppRadii.lg,
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        child: SizedBox(
+          height: AppSizes.favoriteCardHeight - AppSpacing.s32,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
             children: [
+              Positioned(
+                right: -AppSpacing.s24,
+                top: -AppSpacing.s24,
+                child: _CardTintBloom(tint: tint, size: 168),
+              ),
               Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Hero(
-                  tag: heroTag,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: CategoryIconBubble(
-                      category: category,
-                      size: 38,
-                      iconSize: 20,
-                      filled: true,
+                padding: const EdgeInsets.only(right: AppSpacing.s40),
+                child: Row(
+                  children: [
+                    Hero(
+                      tag: heroTag,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: DeviceArtwork(
+                          category: category,
+                          size: AppSizes.artworkHero,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: AppSpacing.s16),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: AppSpacing.s8,
+                                height: AppSpacing.s8,
+                                decoration: BoxDecoration(
+                                  color: tint,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.s8),
+                              Expanded(
+                                child: Text(
+                                  remote.room,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.label.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.s8),
+                          Text(
+                            remote.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.title.copyWith(
+                              color: colors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.s8),
+                          Text(
+                            '${remote.brand} · ${remote.model}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.label.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(),
-              IconButton(
-                key: Key('favorite-button-${remote.id}'),
-                tooltip: remote.isFavorite
-                    ? 'Remove ${remote.name} from favorites'
-                    : 'Add ${remote.name} to favorites',
-                onPressed: onToggleFavorite,
-                icon: Icon(
-                  remote.isFavorite
-                      ? Icons.star_rounded
-                      : Icons.star_outline_rounded,
-                  color: remote.isFavorite
-                      ? const Color(0xFFF5B942)
-                      : colors.onSurfaceVariant,
+              Positioned(
+                top: -AppSpacing.s8,
+                right: -AppSpacing.s8,
+                child: _FavoriteButton(
+                  key: Key('favorite-button-${remote.id}'),
+                  isFavorite: remote.isFavorite,
+                  remoteName: remote.name,
+                  onTap: onToggleFavorite,
                 ),
               ),
             ],
           ),
-          const Spacer(),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Text(
-              remote.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                height: 1.15,
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactRemoteRow extends StatelessWidget {
+  const _CompactRemoteRow({
+    required this.remote,
+    required this.heroTag,
+    required this.onTap,
+    required this.onToggleFavorite,
+  });
+
+  final SavedRemote remote;
+  final Object heroTag;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final category = remote.category;
+    final tint = AppColors.categoryTint(category);
+    return PressableScale(
+      key: Key('remote-card-${remote.id}'),
+      onTap: onTap,
+      pressedScale: 0.99,
+      semanticLabel:
+          '${remote.name}, ${category.label}, ${remote.brand} ${remote.model}, ${remote.room}${remote.isFavorite ? ', favorite' : ''}',
+      child: GlassSurface(
+        radius: AppRadii.lg,
+        padding: const EdgeInsets.only(
+          left: AppSpacing.s16,
+          right: AppSpacing.s8,
+        ),
+        child: SizedBox(
+          height: AppSizes.compactRowHeight,
+          child: Row(
+            children: [
+              Hero(
+                tag: heroTag,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: DeviceArtwork(
+                    category: category,
+                    size: AppSizes.artworkCard,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s16),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      remote.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodyStrong.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s8),
+                    Row(
+                      children: [
+                        Container(
+                          width: AppSpacing.s8,
+                          height: AppSpacing.s8,
+                          decoration: BoxDecoration(
+                            color: tint,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.s8),
+                        Expanded(
+                          child: Text(
+                            '${remote.brand} · ${remote.model}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.label.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              _FavoriteButton(
+                key: Key('favorite-button-${remote.id}'),
+                isFavorite: remote.isFavorite,
+                remoteName: remote.name,
+                onTap: onToggleFavorite,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactRemoteTile extends StatelessWidget {
+  const _CompactRemoteTile({
+    required this.remote,
+    required this.heroTag,
+    required this.onTap,
+    required this.onToggleFavorite,
+  });
+
+  final SavedRemote remote;
+  final Object heroTag;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final category = remote.category;
+    final tint = AppColors.categoryTint(category);
+    return PressableScale(
+      key: Key('remote-card-${remote.id}'),
+      onTap: onTap,
+      semanticLabel:
+          '${remote.name}, ${category.label}, ${remote.brand} ${remote.model}, ${remote.room}${remote.isFavorite ? ', favorite' : ''}',
+      child: GlassSurface(
+        radius: AppRadii.lg,
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              right: -AppSpacing.s24,
+              top: -AppSpacing.s24,
+              child: _CardTintBloom(tint: tint, size: 96),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Hero(
+                      tag: heroTag,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: DeviceArtwork(
+                          category: category,
+                          size: AppSizes.artworkSmall,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    _FavoriteButton(
+                      key: Key('favorite-button-${remote.id}'),
+                      isFavorite: remote.isFavorite,
+                      remoteName: remote.name,
+                      onTap: onToggleFavorite,
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Text(
+                  remote.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  '${remote.brand} · ${remote.model}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.label.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FloatingDock extends StatelessWidget {
+  const _FloatingDock({
+    required this.onHome,
+    required this.onMacros,
+    required this.onBackup,
+    required this.onIrTest,
+  });
+
+  final VoidCallback onHome;
+  final VoidCallback onMacros;
+  final VoidCallback onBackup;
+  final VoidCallback onIrTest;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassSurface(
+      radius: AppRadii.lg,
+      padding: const EdgeInsets.all(AppSpacing.s8),
+      child: SizedBox(
+        height: AppSizes.dockHeight - AppSpacing.s16,
+        child: Row(
+          children: [
+            Expanded(
+              child: _DockItem(
+                key: const Key('dock-home'),
+                icon: AppLucide.house,
+                label: 'Home',
+                active: true,
+                onTap: onHome,
               ),
             ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            '${remote.brand} · ${remote.model}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
+            Expanded(
+              child: _DockItem(
+                key: const Key('open-macros'),
+                icon: AppLucide.workflow,
+                label: 'Macros',
+                onTap: onMacros,
+              ),
             ),
-          ),
-        ],
+            Expanded(
+              child: _DockItem(
+                key: const Key('open-backup'),
+                icon: AppLucide.backup,
+                label: 'Backup',
+                onTap: onBackup,
+              ),
+            ),
+            Expanded(
+              child: _DockItem(
+                key: const Key('open-ir-test'),
+                icon: AppLucide.radioTower,
+                label: 'IR test',
+                onTap: onIrTest,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DockItem extends StatelessWidget {
+  const _DockItem({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.active = false,
+  });
+
+  final AppLucide icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final foreground = active ? AppColors.accent : colors.onSurfaceVariant;
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: label,
+      pressedScale: 0.96,
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        curve: AppMotion.emphasized,
+        decoration: BoxDecoration(
+          color: active
+              ? AppColors.accent.withValues(alpha: 0.14)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            LucideIcon(icon, size: 20, color: foreground),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelStrong.copyWith(color: foreground),
+            ),
+          ],
+        ),
       ),
     );
   }

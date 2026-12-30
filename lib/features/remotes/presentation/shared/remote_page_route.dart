@@ -1,15 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Smooth fade + slight rise transition used when opening the redesigned TV
-/// remote. Reduced-motion users get an instant page change while keeping the
-/// rest of the app's flows unchanged.
+import '../../../../app/theme/design_tokens.dart';
+
+/// Smooth fade + slight rise transition used when opening a remote. Reduced
+/// motion users get an instant page change while keeping the rest of the flow.
 class RemotePageRoute<T> extends PageRouteBuilder<T> {
   RemotePageRoute({required WidgetBuilder builder, required bool reduceMotion})
     : super(
-        transitionDuration: Duration(milliseconds: reduceMotion ? 1 : 420),
-        reverseTransitionDuration: Duration(
-          milliseconds: reduceMotion ? 1 : 320,
-        ),
+        transitionDuration: reduceMotion ? Duration.zero : AppMotion.page,
+        reverseTransitionDuration: reduceMotion
+            ? Duration.zero
+            : AppMotion.pageReverse,
         pageBuilder: (context, animation, secondaryAnimation) =>
             builder(context),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -18,7 +19,7 @@ class RemotePageRoute<T> extends PageRouteBuilder<T> {
           }
           final curved = CurvedAnimation(
             parent: animation,
-            curve: Curves.easeOutCubic,
+            curve: AppMotion.emphasized,
             reverseCurve: Curves.easeInCubic,
           );
           return FadeTransition(

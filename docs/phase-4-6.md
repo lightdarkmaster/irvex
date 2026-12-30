@@ -124,7 +124,7 @@ flutter test test/features/remotes/phase456_test.dart
 flutter build apk --debug
 ```
 
-The full suite currently runs 167 tests: the Phase 1 bridge/controller/screen
+The full suite currently runs 173 tests: the Phase 1 bridge/controller/screen
 tests, all Phase 2 encoder/importer vectors, catalog provenance and signal
 validation, SQLite round-trips, controller tests, the shared button and TV
 remote redesign tests, and Phase 4–6 widget tests covering:

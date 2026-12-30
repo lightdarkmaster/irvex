@@ -636,11 +636,7 @@ class _NotListedCard extends StatelessWidget {
       child: ExcludeSemantics(
         child: Row(
           children: [
-            CategoryIconBubble(
-              category: DeviceCategory.custom,
-              size: 42,
-              iconSize: 22,
-            ),
+            CategoryIconBubble(category: DeviceCategory.custom, size: 42),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

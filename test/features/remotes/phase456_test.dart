@@ -267,7 +267,7 @@ void main() {
       await _tapVisible(tester, find.byKey(const Key('save-room-Bedroom')));
       await _tapVisible(tester, find.byKey(const Key('save-remote-submit')));
 
-      expect(find.text('My remotes'), findsOneWidget);
+      expect(find.text('Remotes'), findsOneWidget);
       final saved = harness.container.read(savedRemotesProvider).requireValue;
       expect(saved, hasLength(1));
       expect(saved.single.name, 'Bedroom AC');
@@ -488,7 +488,7 @@ void main() {
       await _tapVisible(tester, find.byKey(const Key('save-room-Office')));
       await _tapVisible(tester, find.byKey(const Key('save-remote-submit')));
 
-      expect(find.text('My remotes'), findsOneWidget);
+      expect(find.text('Remotes'), findsOneWidget);
       final saved = harness.container.read(savedRemotesProvider).requireValue;
       expect(saved, hasLength(1));
       expect(saved.single.name, 'Desk remote');
@@ -696,6 +696,9 @@ void main() {
       await _tapVisible(tester, find.byKey(const Key('backup-copy')));
       expect(clipboardText, exportedText);
       expect(find.text('Backup JSON copied to the clipboard.'), findsOneWidget);
+      // Let the floating SnackBar clear before the lower controls are tapped.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
 
       // Paste fills the import field.
       final importField = find.byKey(const Key('backup-import-input'));
