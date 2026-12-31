@@ -10,6 +10,13 @@ class MacroStep {
     required this.delayMs,
   });
 
+  static const int maxIdLength = 160;
+  static const int maxLabelLength = 200;
+
+  /// Upper bound for an inter-step delay (24 hours) so corrupted imports
+  /// cannot schedule an effectively infinite timer.
+  static const int maxDelayMs = 24 * 60 * 60 * 1000;
+
   final String remoteId;
   final String actionId;
 
@@ -41,10 +48,17 @@ class MacroStep {
     final label = json['label'];
     final delayMs = json['delayMs'];
     if (remoteId is! String ||
+        remoteId.isEmpty ||
+        remoteId.length > maxIdLength ||
         actionId is! String ||
+        actionId.isEmpty ||
+        actionId.length > maxIdLength ||
         label is! String ||
+        label.isEmpty ||
+        label.length > maxLabelLength ||
         delayMs is! int ||
-        delayMs < 0) {
+        delayMs < 0 ||
+        delayMs > maxDelayMs) {
       throw const FormatException('Invalid macro step.');
     }
     return MacroStep(
@@ -60,6 +74,10 @@ class MacroStep {
 @immutable
 class Macro {
   const Macro({required this.id, required this.name, required this.steps});
+
+  static const int maxNameLength = 120;
+  static const int maxIdLength = 160;
+  static const int maxSteps = 200;
 
   final String id;
   final String name;
@@ -81,18 +99,25 @@ class Macro {
     final rawSteps = json['steps'];
     if (id is! String ||
         id.isEmpty ||
+        id.length > maxIdLength ||
         name is! String ||
         name.isEmpty ||
-        rawSteps is! List) {
+        name.length > maxNameLength ||
+        rawSteps is! List ||
+        rawSteps.length > maxSteps) {
       throw const FormatException('Invalid macro.');
+    }
+    final steps = <MacroStep>[];
+    for (final step in rawSteps) {
+      if (step is! Map) {
+        throw const FormatException('Invalid macro step.');
+      }
+      steps.add(MacroStep.fromJson(Map<String, dynamic>.from(step)));
     }
     return Macro(
       id: id,
       name: name,
-      steps: <MacroStep>[
-        for (final step in rawSteps)
-          if (step is Map) MacroStep.fromJson(Map<String, dynamic>.from(step)),
-      ],
+      steps: List<MacroStep>.unmodifiable(steps),
     );
   }
 }

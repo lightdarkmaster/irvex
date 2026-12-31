@@ -53,9 +53,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           const SnackBar(content: Text('Backup JSON copied to the clipboard.')),
         );
       }
-    } catch (error) {
+    } on Object {
       if (mounted) {
-        setState(() => _error = 'Couldn’t copy to the clipboard: $error');
+        setState(() => _error = 'Couldn’t copy to the clipboard.');
       }
     }
   }
@@ -78,9 +78,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         _error = null;
         _success = null;
       });
-    } catch (error) {
+    } on Object {
       if (mounted) {
-        setState(() => _error = 'Couldn’t read the clipboard: $error');
+        setState(() => _error = 'Couldn’t read the clipboard.');
       }
     }
   }
@@ -108,12 +108,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     try {
       final remotes = ref.read(savedRemotesProvider.notifier);
       final macros = ref.read(macrosProvider.notifier);
-      for (final remote in data.remotes) {
-        await remotes.saveRemote(remote);
-      }
-      for (final macro in data.macros) {
-        await macros.saveMacro(macro);
-      }
+      await remotes.saveRemotes(data.remotes);
+      await macros.saveMacros(data.macros);
       if (mounted) {
         setState(() {
           _success =
@@ -124,9 +120,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       if (mounted) {
         setState(() => _error = error.message);
       }
-    } catch (error) {
+    } on Object {
       if (mounted) {
-        setState(() => _error = 'Couldn’t restore the backup: $error');
+        setState(
+          () => _error = 'Couldn’t restore the backup. Please try again.',
+        );
       }
     } finally {
       if (mounted) {

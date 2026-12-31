@@ -132,6 +132,11 @@ abstract interface class IrBridge {
 abstract final class IrPattern {
   static const int maxMicroseconds = 0x7fffffff;
 
+  /// Upper bound on a single transmit pattern. Real protocols stay far below
+  /// this; the cap prevents corrupted imports or backups from exhausting
+  /// memory or blocking the emitter for an unreasonable duration.
+  static const int maxLength = 4096;
+
   /// Throws [IrException] with [IrFailureKind.invalidRequest] if [pattern] is
   /// not a valid ConsumerIrManager pattern.
   static void validate(List<int> pattern) {
@@ -139,6 +144,12 @@ abstract final class IrPattern {
       throw const IrException(
         kind: IrFailureKind.invalidRequest,
         message: 'The IR timing pattern is empty.',
+      );
+    }
+    if (pattern.length > maxLength) {
+      throw IrException(
+        kind: IrFailureKind.invalidRequest,
+        message: 'The IR timing pattern has more than $maxLength entries.',
       );
     }
     if (pattern.length.isOdd) {

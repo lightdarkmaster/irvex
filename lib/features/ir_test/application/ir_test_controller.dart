@@ -121,6 +121,8 @@ class IrTestController extends AsyncNotifier<IrTestState> {
         failureKind: error.kind,
       );
     } catch (error) {
+      // This is the dedicated hardware diagnostic screen; keeping the raw
+      // error text helps developers distinguish bridge/plugin failures.
       outcome = IrTestOutcome.failure(
         frequencyHz: frequencyHz,
         message: 'Unexpected error while transmitting: $error',

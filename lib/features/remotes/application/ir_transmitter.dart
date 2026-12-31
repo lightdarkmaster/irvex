@@ -30,8 +30,14 @@ class IrTransmitter {
       );
     } on IrException catch (error) {
       throw IrSendException(error.message, kind: error.kind);
-    } catch (error) {
-      throw IrSendException('The IR emitter could not send the signal: $error');
+    } on Object {
+      // Unexpected platform/plugin failures must not leak internal exception
+      // details to the UI.
+      throw const IrSendException(
+        'The IR emitter could not send this command. Check that your phone '
+        'has an IR blaster and try again.',
+        kind: IrFailureKind.unknown,
+      );
     }
   }
 }
@@ -45,3 +51,9 @@ final irCapabilitiesProvider = FutureProvider<IrCapabilities>(
   (ref) => ref.watch(irBridgeProvider).getCapabilities(),
   retry: (retryCount, error) => null,
 );
+
+/// Convenience selector: true only when the emitter probe has succeeded and
+/// reported a functional IR blaster.
+final irHasEmitterProvider = Provider<bool>((ref) {
+  return ref.watch(irCapabilitiesProvider).value?.hasEmitter ?? false;
+});

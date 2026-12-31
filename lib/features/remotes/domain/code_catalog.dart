@@ -21,63 +21,90 @@ class CodeDatabaseInfo {
 /// The local, offline code database available to the app.
 ///
 /// Brand lists are always derived from the code sets that actually exist, so a
-/// brand can never appear without at least one code set.
+/// brand can never appear without at least one code set. All lookups are
+/// indexed once at construction so UI builds and macros never rescan the full
+/// catalog.
 class CodeCatalog {
   CodeCatalog({
     required this.database,
     required List<CodeSet> codeSets,
     Map<DeviceCategory, List<String>> popularBrandNames = const {},
-  }) : codeSets = List<CodeSet>.unmodifiable(codeSets),
-       _popularBrandNames = Map<DeviceCategory, List<String>>.unmodifiable({
-         for (final entry in popularBrandNames.entries)
-           entry.key: List<String>.unmodifiable(entry.value),
-       });
+  }) : codeSets = List<CodeSet>.unmodifiable(codeSets) {
+    final brandsByCategory = <DeviceCategory, Set<String>>{};
+    final codeSetsByCategory = <DeviceCategory, List<CodeSet>>{};
+    final codeSetsByCategoryBrand =
+        <DeviceCategory, Map<String, List<CodeSet>>>{};
+    final codeSetById = <String, CodeSet>{};
+
+    for (final codeSet in this.codeSets) {
+      codeSetById.putIfAbsent(codeSet.id, () => codeSet);
+      brandsByCategory
+          .putIfAbsent(codeSet.category, () => <String>{})
+          .add(codeSet.brand);
+      codeSetsByCategory
+          .putIfAbsent(codeSet.category, () => <CodeSet>[])
+          .add(codeSet);
+      codeSetsByCategoryBrand
+          .putIfAbsent(codeSet.category, () => <String, List<CodeSet>>{})
+          .putIfAbsent(codeSet.brand, () => <CodeSet>[])
+          .add(codeSet);
+    }
+
+    _brandsByCategory = <DeviceCategory, List<String>>{
+      for (final entry in brandsByCategory.entries)
+        entry.key: List<String>.unmodifiable(
+          entry.value.toList()
+            ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())),
+        ),
+    };
+    _codeSetsByCategory = <DeviceCategory, List<CodeSet>>{
+      for (final entry in codeSetsByCategory.entries)
+        entry.key: List<CodeSet>.unmodifiable(entry.value),
+    };
+    _codeSetsByCategoryBrand = <DeviceCategory, Map<String, List<CodeSet>>>{
+      for (final categoryEntry in codeSetsByCategoryBrand.entries)
+        categoryEntry.key: Map<String, List<CodeSet>>.unmodifiable({
+          for (final brandEntry in categoryEntry.value.entries)
+            brandEntry.key: List<CodeSet>.unmodifiable(brandEntry.value),
+        }),
+    };
+    _codeSetById = Map<String, CodeSet>.unmodifiable(codeSetById);
+    _popularBrandsByCategory = <DeviceCategory, List<String>>{
+      for (final entry in popularBrandNames.entries)
+        entry.key: List<String>.unmodifiable(<String>[
+          for (final brand in entry.value)
+            if (brandsByCategory[entry.key]?.contains(brand) ?? false) brand,
+        ]),
+    };
+  }
 
   final CodeDatabaseInfo database;
   final List<CodeSet> codeSets;
-  final Map<DeviceCategory, List<String>> _popularBrandNames;
+
+  late final Map<DeviceCategory, List<String>> _brandsByCategory;
+  late final Map<DeviceCategory, List<CodeSet>> _codeSetsByCategory;
+  late final Map<DeviceCategory, Map<String, List<CodeSet>>>
+  _codeSetsByCategoryBrand;
+  late final Map<String, CodeSet> _codeSetById;
+  late final Map<DeviceCategory, List<String>> _popularBrandsByCategory;
 
   /// Brands that have at least one code set in [category], sorted A–Z.
-  List<String> brandsFor(DeviceCategory category) {
-    final brands = <String>{};
-    for (final codeSet in codeSets) {
-      if (codeSet.category == category) {
-        brands.add(codeSet.brand);
-      }
-    }
-    return brands.toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-  }
+  List<String> brandsFor(DeviceCategory category) =>
+      _brandsByCategory[category] ?? const <String>[];
 
   /// Popular brands for [category], filtered to brands that have codes.
-  List<String> popularBrandsFor(DeviceCategory category) {
-    final available = brandsFor(category).toSet();
-    return <String>[
-      for (final brand in _popularBrandNames[category] ?? const <String>[])
-        if (available.contains(brand)) brand,
-    ];
-  }
+  List<String> popularBrandsFor(DeviceCategory category) =>
+      _popularBrandsByCategory[category] ?? const <String>[];
 
   /// Code sets for a brand inside [category], in database order.
-  List<CodeSet> codeSetsFor(DeviceCategory category, String brand) {
-    return <CodeSet>[
-      for (final codeSet in codeSets)
-        if (codeSet.category == category && codeSet.brand == brand) codeSet,
-    ];
-  }
+  List<CodeSet> codeSetsFor(DeviceCategory category, String brand) =>
+      _codeSetsByCategoryBrand[category]?[brand] ?? const <CodeSet>[];
 
-  CodeSet? codeSetById(String id) {
-    for (final codeSet in codeSets) {
-      if (codeSet.id == id) {
-        return codeSet;
-      }
-    }
-    return null;
-  }
+  CodeSet? codeSetById(String id) => _codeSetById[id];
 
   bool hasCodesFor(DeviceCategory category) =>
-      codeSets.any((codeSet) => codeSet.category == category);
+      _codeSetsByCategory[category]?.isNotEmpty ?? false;
 
   int codeSetCountFor(DeviceCategory category) =>
-      codeSets.where((codeSet) => codeSet.category == category).length;
+      _codeSetsByCategory[category]?.length ?? 0;
 }

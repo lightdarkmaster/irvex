@@ -33,6 +33,12 @@ class SavedRemotesController extends AsyncNotifier<List<SavedRemote>> {
     await _refresh();
   }
 
+  /// Inserts or updates several remotes in one transaction and one UI refresh.
+  Future<void> saveRemotes(Iterable<SavedRemote> remotes) async {
+    await _repository.upsertAll(remotes);
+    await _refresh();
+  }
+
   /// Flips the favorite flag for the saved remote with [id].
   Future<void> toggleFavorite(String id) async {
     final remotes = state.value ?? const <SavedRemote>[];

@@ -37,6 +37,10 @@ class CustomRemoteButton {
     'pattern': signal.pattern,
   };
 
+  static const int maxLabelLength = 80;
+  static const int maxIdLength = 120;
+  static const int maxPatternLength = 4096;
+
   factory CustomRemoteButton.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     final label = json['label'];
@@ -45,10 +49,13 @@ class CustomRemoteButton {
     final rawProtocol = json['protocol'];
     if (id is! String ||
         id.isEmpty ||
+        id.length > maxIdLength ||
         label is! String ||
         label.isEmpty ||
+        label.length > maxLabelLength ||
         frequency is! int ||
-        rawPattern is! List) {
+        rawPattern is! List ||
+        rawPattern.length > maxPatternLength) {
       throw const FormatException('Invalid custom button JSON.');
     }
     final protocol = IrProtocol.values.firstWhere(
@@ -74,6 +81,9 @@ class CustomRemoteButton {
   }
 }
 
+/// Maximum buttons accepted in one custom remote.
+const int maxCustomButtonsPerRemote = 200;
+
 /// Decodes a JSON list of custom buttons, skipping malformed entries.
 List<CustomRemoteButton> customButtonsFromJsonString(String? source) {
   if (source == null || source.isEmpty) {
@@ -86,6 +96,9 @@ List<CustomRemoteButton> customButtonsFromJsonString(String? source) {
     }
     final buttons = <CustomRemoteButton>[];
     for (final item in decoded) {
+      if (buttons.length >= maxCustomButtonsPerRemote) {
+        break;
+      }
       if (item is Map) {
         try {
           buttons.add(

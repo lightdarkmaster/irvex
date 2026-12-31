@@ -146,14 +146,36 @@ class MacroRunner {
     required this.transmitter,
     Future<void> Function(Duration duration)? delay,
     bool Function()? isCancelled,
-  }) : _delay = delay ?? Future<void>.delayed,
+  }) : _delayOverride = delay,
        _isCancelled = isCancelled ?? _neverCancelled;
 
   final IrTransmitter transmitter;
-  final Future<void> Function(Duration duration) _delay;
+  final Future<void> Function(Duration duration)? _delayOverride;
   final bool Function() _isCancelled;
 
   static bool _neverCancelled() => false;
+
+  /// Waits [duration], checking for cancellation every 25 ms so the Stop
+  /// button responds promptly even during a long inter-step delay.
+  Future<void> _wait(Duration duration) async {
+    final override = _delayOverride;
+    if (override != null) {
+      await override(duration);
+      return;
+    }
+    final stopwatch = Stopwatch()..start();
+    const slice = Duration(milliseconds: 25);
+    while (true) {
+      if (_isCancelled()) {
+        throw const MacroCancelledException();
+      }
+      final remaining = duration - stopwatch.elapsed;
+      if (remaining <= Duration.zero) {
+        return;
+      }
+      await Future<void>.delayed(remaining < slice ? remaining : slice);
+    }
+  }
 
   /// Runs [macro]. Every step is resolved before the first signal is sent so a
   /// stale or unsupported step fails without sending a partial macro.
@@ -176,7 +198,7 @@ class MacroRunner {
         throw const MacroCancelledException();
       }
       if (step.delayMs > 0) {
-        await _delay(Duration(milliseconds: step.delayMs));
+        await _wait(Duration(milliseconds: step.delayMs));
       }
       if (_isCancelled()) {
         throw const MacroCancelledException();

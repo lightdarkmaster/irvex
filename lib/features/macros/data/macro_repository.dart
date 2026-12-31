@@ -12,6 +12,9 @@ abstract interface class MacroRepository {
 
   Future<void> upsert(Macro macro);
 
+  /// Inserts or updates several macros as one operation (used by restore).
+  Future<void> upsertAll(Iterable<Macro> macros);
+
   Future<void> delete(String id);
 }
 
@@ -29,6 +32,13 @@ class InMemoryMacroRepository implements MacroRepository {
   @override
   Future<void> upsert(Macro macro) async {
     _macros[macro.id] = macro;
+  }
+
+  @override
+  Future<void> upsertAll(Iterable<Macro> macros) async {
+    for (final macro in macros) {
+      _macros[macro.id] = macro;
+    }
   }
 
   @override
@@ -80,20 +90,47 @@ class SqliteMacroRepository implements MacroRepository {
   @override
   Future<void> upsert(Macro macro) async {
     final db = await _appDatabase.database;
-    await db.insert('macros', <String, Object?>{
-      'id': macro.id,
-      'name': macro.name,
-      'steps_json': jsonEncode(
-        macro.steps.map((step) => step.toJson()).toList(),
-      ),
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'macros',
+      _toRow(macro, DateTime.now().millisecondsSinceEpoch),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  @override
+  Future<void> upsertAll(Iterable<Macro> macros) async {
+    final list = macros.toList(growable: false);
+    if (list.isEmpty) {
+      return;
+    }
+    final db = await _appDatabase.database;
+    final base = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction((txn) async {
+      for (var index = 0; index < list.length; index++) {
+        await txn.insert(
+          'macros',
+          _toRow(list[index], base + index),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
   }
 
   @override
   Future<void> delete(String id) async {
     final db = await _appDatabase.database;
     await db.delete('macros', where: 'id = ?', whereArgs: <Object?>[id]);
+  }
+
+  Map<String, Object?> _toRow(Macro macro, int updatedAt) {
+    return <String, Object?>{
+      'id': macro.id,
+      'name': macro.name,
+      'steps_json': jsonEncode(
+        macro.steps.map((step) => step.toJson()).toList(),
+      ),
+      'updated_at': updatedAt,
+    };
   }
 }
 
@@ -114,6 +151,12 @@ class MacrosController extends AsyncNotifier<List<Macro>> {
 
   Future<void> saveMacro(Macro macro) async {
     await _repository.upsert(macro);
+    await _refresh();
+  }
+
+  /// Inserts or updates several macros in one transaction and one UI refresh.
+  Future<void> saveMacros(Iterable<Macro> macros) async {
+    await _repository.upsertAll(macros);
     await _refresh();
   }
 

@@ -2,8 +2,12 @@ package com.example.irvex.ir
 
 import android.content.Context
 import android.hardware.ConsumerIrManager
+import android.os.Handler
+import android.os.Looper
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 /**
  * Exposes the platform [ConsumerIrManager] over a MethodChannel.
@@ -16,19 +20,42 @@ import io.flutter.plugin.common.MethodChannel
  * Errors use `result.error(code, message, details)` with codes
  * NO_IR_EMITTER, UNSUPPORTED_FREQUENCY, INVALID_ARGUMENTS,
  * PERMISSION_DENIED, TRANSMIT_FAILED and IR_UNAVAILABLE.
+ *
+ * `ConsumerIrManager.transmit` is a blocking binder call whose duration grows
+ * with the pattern length. Transmissions therefore run on one background
+ * executor (never the UI thread) and are serialized so rapid taps or hold-to-
+ * repeat cannot overlap on the hardware. MethodChannel results are always
+ * delivered back on the main thread.
  */
 class IrMethodChannel(context: Context) : MethodChannel.MethodCallHandler {
 
     private val consumerIr: ConsumerIrManager? =
         context.applicationContext.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val transmitExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "irvex-ir-transmit").apply { isDaemon = true }
+    }
+
+    @Volatile
+    private var closed = false
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (closed) {
+            return
+        }
         when (call.method) {
             "hasIrEmitter" -> result.success(hasIrEmitter())
             "getCarrierFrequencies" -> handleGetCarrierFrequencies(result)
             "transmit" -> handleTransmit(call, result)
             else -> result.notImplemented()
         }
+    }
+
+    /** Releases the background transmitter when the Flutter engine is torn down. */
+    fun close() {
+        closed = true
+        transmitExecutor.shutdownNow()
     }
 
     private fun hasIrEmitter(): Boolean {
@@ -54,7 +81,7 @@ class IrMethodChannel(context: Context) : MethodChannel.MethodCallHandler {
 
         try {
             result.success(ir.carrierFrequencies.orEmpty().map { it.toMap() })
-        } catch (error: RuntimeException) {
+        } catch (_: RuntimeException) {
             result.error(
                 "IR_UNAVAILABLE",
                 "Could not read the IR emitter's carrier frequency ranges.",
@@ -116,31 +143,74 @@ class IrMethodChannel(context: Context) : MethodChannel.MethodCallHandler {
         }
 
         try {
+            transmitExecutor.execute {
+                transmitOnBackground(ir, frequency, pattern, ranges, result)
+            }
+        } catch (_: RejectedExecutionException) {
+            replyError(
+                result,
+                "TRANSMIT_FAILED",
+                "The IR transmitter is shutting down.",
+                null,
+            )
+        }
+    }
+
+    private fun transmitOnBackground(
+        ir: ConsumerIrManager,
+        frequency: Int,
+        pattern: IntArray,
+        ranges: List<ConsumerIrManager.CarrierFrequencyRange>,
+        result: MethodChannel.Result,
+    ) {
+        try {
             ir.transmit(frequency, pattern)
-            result.success(null)
-        } catch (error: IllegalArgumentException) {
+            replySuccess(result)
+        } catch (_: IllegalArgumentException) {
             // Some vendor implementations do not publish ranges and reject
             // the frequency here instead.
-            result.error(
+            replyError(
+                result,
                 "UNSUPPORTED_FREQUENCY",
-                "The IR emitter rejected ${frequency} Hz: ${error.message ?: "carrier frequency not supported"}.",
+                "The IR emitter rejected ${frequency} Hz: the carrier frequency is not supported.",
                 mapOf(
                     "frequency" to frequency,
                     "ranges" to ranges.map { it.toMap() },
                 ),
             )
-        } catch (error: SecurityException) {
-            result.error(
+        } catch (_: SecurityException) {
+            replyError(
+                result,
                 "PERMISSION_DENIED",
                 "Android denied permission to transmit infrared signals.",
                 null,
             )
-        } catch (error: RuntimeException) {
-            result.error(
+        } catch (_: RuntimeException) {
+            replyError(
+                result,
                 "TRANSMIT_FAILED",
-                "The IR emitter failed while transmitting: ${error.message ?: "unknown driver error"}.",
+                "The IR emitter failed while transmitting the signal.",
                 null,
             )
+        }
+    }
+
+    private fun replySuccess(result: MethodChannel.Result) {
+        if (closed) return
+        mainHandler.post {
+            if (!closed) result.success(null)
+        }
+    }
+
+    private fun replyError(
+        result: MethodChannel.Result,
+        code: String,
+        message: String,
+        details: Any?,
+    ) {
+        if (closed) return
+        mainHandler.post {
+            if (!closed) result.error(code, message, details)
         }
     }
 

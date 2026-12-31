@@ -19,6 +19,12 @@ class BackupData {
 abstract final class BackupService {
   static const int formatVersion = 1;
 
+  /// Input caps that protect the UI and database from oversized or hostile
+  /// clipboard payloads.
+  static const int maxBackupCharacters = 4 * 1024 * 1024;
+  static const int maxItems = 1000;
+  static const int maxStringLength = 240;
+
   static String exportJson({
     required List<SavedRemote> remotes,
     required List<Macro> macros,
@@ -36,6 +42,9 @@ abstract final class BackupService {
   static BackupData parseJson(String source) {
     if (source.trim().isEmpty) {
       throw const FormatException('Backup JSON is empty.');
+    }
+    if (source.length > maxBackupCharacters) {
+      throw const FormatException('Backup JSON is too large to import.');
     }
     final Object? decoded;
     try {
@@ -63,6 +72,12 @@ abstract final class BackupService {
     }
     if (rawMacros is! List) {
       throw const FormatException('Backup has no "macros" list.');
+    }
+    if (rawRemotes.length > maxItems) {
+      throw FormatException('Backup contains more than $maxItems remotes.');
+    }
+    if (rawMacros.length > maxItems) {
+      throw FormatException('Backup contains more than $maxItems macros.');
     }
     final remotes = <SavedRemote>[];
     for (var index = 0; index < rawRemotes.length; index++) {
@@ -103,6 +118,13 @@ abstract final class BackupService {
     };
   }
 
+  static bool _validText(String value, {bool allowEmpty = false}) {
+    if (!allowEmpty && value.isEmpty) {
+      return false;
+    }
+    return value.length <= maxStringLength;
+  }
+
   static SavedRemote _remoteFromJson(Object? value) {
     if (value is! Map) {
       throw const FormatException('not an object');
@@ -117,15 +139,19 @@ abstract final class BackupService {
     final room = json['room'];
     final isFavorite = json['isFavorite'];
     if (id is! String ||
-        id.isEmpty ||
+        !_validText(id) ||
         name is! String ||
-        name.isEmpty ||
+        !_validText(name) ||
         categoryId is! String ||
+        !_validText(categoryId) ||
         brand is! String ||
+        !_validText(brand, allowEmpty: true) ||
         model is! String ||
+        !_validText(model, allowEmpty: true) ||
         codeSetId is! String ||
+        !_validText(codeSetId) ||
         room is! String ||
-        room.isEmpty) {
+        !_validText(room)) {
       throw const FormatException('missing required remote fields');
     }
     final category = DeviceCategory.tryFromId(categoryId);
@@ -135,6 +161,11 @@ abstract final class BackupService {
     final rawButtons = json['customButtons'];
     final buttons = <CustomRemoteButton>[];
     if (rawButtons is List) {
+      if (rawButtons.length > maxCustomButtonsPerRemote) {
+        throw FormatException(
+          'customButtons exceeds $maxCustomButtonsPerRemote buttons',
+        );
+      }
       for (final rawButton in rawButtons) {
         if (rawButton is! Map) {
           throw const FormatException('custom button is not an object');

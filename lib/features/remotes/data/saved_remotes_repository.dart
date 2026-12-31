@@ -11,6 +11,9 @@ abstract interface class SavedRemotesRepository {
 
   Future<void> upsert(SavedRemote remote);
 
+  /// Inserts or updates several remotes as one operation (used by restore).
+  Future<void> upsertAll(Iterable<SavedRemote> remotes);
+
   Future<void> delete(String id);
 }
 
@@ -67,6 +70,13 @@ class InMemorySavedRemotesRepository implements SavedRemotesRepository {
   @override
   Future<void> upsert(SavedRemote remote) async {
     _remotes[remote.id] = remote;
+  }
+
+  @override
+  Future<void> upsertAll(Iterable<SavedRemote> remotes) async {
+    for (final remote in remotes) {
+      _remotes[remote.id] = remote;
+    }
   }
 
   @override

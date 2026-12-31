@@ -31,6 +31,25 @@ class SqliteSavedRemotesRepository implements SavedRemotesRepository {
   }
 
   @override
+  Future<void> upsertAll(Iterable<SavedRemote> remotes) async {
+    final list = remotes.toList(growable: false);
+    if (list.isEmpty) {
+      return;
+    }
+    final db = await _appDatabase.database;
+    final base = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction((txn) async {
+      for (var index = 0; index < list.length; index++) {
+        await txn.insert(
+          'remotes',
+          _toRow(list[index], base + index),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
+  }
+
+  @override
   Future<void> delete(String id) async {
     final db = await _appDatabase.database;
     await db.delete('remotes', where: 'id = ?', whereArgs: <Object?>[id]);
@@ -70,6 +89,8 @@ class SqliteSavedRemotesRepository implements SavedRemotesRepository {
     }
     final category =
         DeviceCategory.tryFromId(categoryId) ?? DeviceCategory.custom;
+    final favorite = row['is_favorite'];
+    final customButtonsJson = row['custom_buttons_json'];
     return SavedRemote(
       id: id,
       name: name,
@@ -78,9 +99,9 @@ class SqliteSavedRemotesRepository implements SavedRemotesRepository {
       model: model,
       codeSetId: codeSetId,
       room: room,
-      isFavorite: (row['is_favorite'] as int? ?? 0) != 0,
+      isFavorite: favorite is int && favorite != 0,
       customButtons: customButtonsFromJsonString(
-        row['custom_buttons_json'] as String?,
+        customButtonsJson is String ? customButtonsJson : null,
       ),
     );
   }

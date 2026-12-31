@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ir/ir_bridge.dart';
 import '../../application/ir_transmitter.dart';
 
 /// Shows a friendly loading, error, or no-IR-emitter notice.
@@ -38,8 +39,8 @@ class IrHardwareBanner extends ConsumerWidget {
         foreground: colors.onErrorContainer,
         icon: Icons.error_outline_rounded,
         title: 'IR bridge unavailable',
-        message: error is Exception
-            ? '$error'
+        message: error is IrException
+            ? error.message
             : 'Could not check the IR hardware on this phone.',
         action: TextButton(
           key: const Key('retry-ir-capabilities'),
