@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
+
 /// Physical finish of a TV remote body.
 enum RemoteBodyFinish {
   brushedAluminum,
@@ -72,7 +74,12 @@ class TvRemoteSlab extends StatelessWidget {
         key: const Key('tv-remote-body'),
         painter: painter,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 44, 14, 48),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.s8,
+            AppSpacing.s48,
+            AppSpacing.s8,
+            AppSpacing.s48,
+          ),
           child: child,
         ),
       ),
@@ -397,21 +404,21 @@ class TvRemoteBodyPainter extends CustomPainter {
     final painter = _engraving ??= TextPainter(
       text: TextSpan(
         text: '${brand.toUpperCase()}  ·  IR',
-        style: TextStyle(
+        style: AppTypography.overline.copyWith(
           color: Colors.white.withValues(
             alpha: flat
                 ? 0.42
                 : (finish == RemoteBodyFinish.brushedAluminum ? 0.5 : 0.36),
           ),
-          fontSize: 8.2,
           fontWeight: FontWeight.w600,
-          letterSpacing: 2.0,
           height: 1.0,
         ),
       ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
-    )..layout();
+      ellipsis: '…',
+    );
+    painter.layout(maxWidth: size.width - AppSpacing.s32);
     painter.paint(canvas, Offset((size.width - painter.width) / 2, 26.5));
   }
 

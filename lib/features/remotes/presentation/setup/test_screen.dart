@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../core/ir/ac/ac_state.dart';
 import '../../../../core/ir/ir_signal.dart';
 import '../../../../core/settings/ui_settings.dart';
@@ -372,7 +373,12 @@ class _TestBody extends StatelessWidget {
     final buttonSemantics = 'Send ${actionSpec.semanticLabel} test signal';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s32,
+      ),
       children: [
         Text(
           isPower ? 'Let’s find the right code set' : 'One more check',
@@ -381,7 +387,7 @@ class _TestBody extends StatelessWidget {
             letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.s8),
         Text(
           isPower
               ? 'Point your phone at the ${category.shortLabel} and tap ${actionSpec.label}. We’ll try each ${codeSet.brand} code set until one responds.'
@@ -391,9 +397,9 @@ class _TestBody extends StatelessWidget {
             height: 1.4,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s16),
         const IrHardwareBanner(),
-        if (canSend) const SizedBox(height: 12),
+        if (canSend) const SizedBox(height: AppSpacing.s16),
         _ProgressCard(
           brand: codeSet.brand,
           model: codeSet.model,
@@ -401,9 +407,9 @@ class _TestBody extends StatelessWidget {
           total: codeSets.length,
           accent: accent,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s16),
         SurfaceCard(
-          padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
+          padding: const EdgeInsets.all(AppSpacing.s16),
           child: Column(
             children: [
               Text(
@@ -413,7 +419,7 @@ class _TestBody extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 isPower
                     ? 'Tap the big button while aiming at your ${category.shortLabel}.'
@@ -424,7 +430,7 @@ class _TestBody extends StatelessWidget {
                   height: 1.4,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.s24),
               RemoteButton(
                 key: const Key('test-send-button'),
                 label: buttonLabel,
@@ -436,15 +442,15 @@ class _TestBody extends StatelessWidget {
                 isBusy: isSending,
                 onPressed: canSend ? onSend : null,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.s16),
               if (sendError != null)
                 Container(
                   key: const Key('test-send-error'),
                   width: double.infinity,
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.s16),
                   decoration: BoxDecoration(
                     color: colors.errorContainer,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
                   ),
                   child: Text(
                     sendError!,
@@ -471,9 +477,9 @@ class _TestBody extends StatelessWidget {
                   ),
                 ),
               if (hasSent && canSend) ...[
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpacing.s16),
                 Divider(color: colors.outlineVariant.withValues(alpha: 0.4)),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.s16),
                 Text(
                   'Did your device respond?',
                   textAlign: TextAlign.center,
@@ -481,7 +487,7 @@ class _TestBody extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   isPower
                       ? 'Yes if it responded. No moves to the next code set.'
@@ -492,7 +498,7 @@ class _TestBody extends StatelessWidget {
                     height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.s16),
                 Row(
                   children: [
                     Expanded(
@@ -502,7 +508,7 @@ class _TestBody extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: accent,
                           foregroundColor: foregroundOnAccent,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
                           minimumSize: const Size(48, 56),
                         ),
                         child: const FittedBox(
@@ -511,13 +517,13 @@ class _TestBody extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.s8),
                     Expanded(
                       child: OutlinedButton(
                         key: const Key('test-answer-no'),
                         onPressed: onAnswerNo,
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
                           minimumSize: const Size(48, 56),
                         ),
                         child: const FittedBox(
@@ -532,7 +538,7 @@ class _TestBody extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.s16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -541,7 +547,7 @@ class _TestBody extends StatelessWidget {
               size: 16,
               color: colors.onSurfaceVariant,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.s8),
             Flexible(
               child: Text(
                 'Keep the phone pointed at the device for each test tap.',
@@ -578,8 +584,8 @@ class _ProgressCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return SurfaceCard(
-      padding: const EdgeInsets.all(16),
-      borderRadius: 20,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      borderRadius: AppRadii.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -589,40 +595,52 @@ class _ProgressCard extends StatelessWidget {
                 child: Text(
                   'Code set ${index + 1} of $total',
                   key: const Key('test-code-set-progress'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Color.alphaBlend(
-                    accent.withValues(alpha: 0.16),
-                    colors.surfaceContainerHigh,
+              const SizedBox(width: AppSpacing.s8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s8,
+                    vertical: AppSpacing.s8,
                   ),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  brand,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                  decoration: BoxDecoration(
+                    color: Color.alphaBlend(
+                      accent.withValues(alpha: 0.16),
+                      colors.surfaceContainerHigh,
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ),
+                  child: Text(
+                    brand,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             '$brand $model',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppRadii.pill),
             child: LinearProgressIndicator(
               value: (index + 1) / total,
               minHeight: 5,

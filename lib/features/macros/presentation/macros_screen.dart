@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/design_tokens.dart';
+import '../../../app/widgets/icon_container.dart';
 import '../../remotes/application/code_catalog_providers.dart';
 import '../../remotes/application/ir_transmitter.dart';
 import '../../remotes/application/saved_remotes_controller.dart';
 import '../../remotes/domain/code_catalog.dart';
 import '../../remotes/domain/device_category.dart';
 import '../../remotes/domain/saved_remote.dart';
+import '../../remotes/presentation/shared/glass.dart';
 import '../../remotes/presentation/shared/ir_hardware_banner.dart';
 import '../../remotes/presentation/shared/status_views.dart';
 import '../application/macro_runner.dart';
@@ -126,6 +129,7 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: const Text('Delete macro?'),
         content: Text(
           '“${macro.name}” and its ${macro.steps.length} ${macro.steps.length == 1 ? 'step' : 'steps'} will be removed. Saved remotes are not affected.',
@@ -175,7 +179,7 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
             onPressed: _runningMacroId == null ? () => _openEditor() : null,
             icon: const Icon(Icons.add_rounded),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.s8),
         ],
       ),
       body: SafeArea(
@@ -205,7 +209,12 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
             final catalog = catalogAsync.requireValue;
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s16,
+                AppSpacing.s8,
+                AppSpacing.s16,
+                AppSpacing.s32,
+              ),
               children: [
                 Text(
                   'One tap, several buttons',
@@ -214,7 +223,7 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
                     letterSpacing: -0.3,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   'Macros send saved remote buttons in order with a delay before each step. Fixed-button remotes and custom buttons can be used; air conditioners are excluded because they always send full state.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -222,18 +231,18 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.s16),
                 if (!hasEmitter) ...const [
                   IrHardwareBanner(),
-                  SizedBox(height: 12),
+                  SizedBox(height: AppSpacing.s16),
                 ],
                 if (_runError != null) ...[
                   Container(
                     key: const Key('macro-run-error'),
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpacing.s16),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.errorContainer,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.sm),
                     ),
                     child: Text(
                       _runError!,
@@ -244,7 +253,7 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.s16),
                 ],
                 if (macros.isEmpty)
                   FriendlyEmptyView(
@@ -253,8 +262,8 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
                     title: 'No macros yet',
                     message: 'Create a macro to turn on the TV, dim the lights or run any sequence of buttons across your saved remotes.',
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 28,
+                      horizontal: AppSpacing.s8,
+                      vertical: AppSpacing.s32,
                     ),
                     action: FilledButton.icon(
                       key: const Key('add-macro-empty'),
@@ -266,7 +275,7 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
                 else
                   for (final macro in macros)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s8),
                       child: _MacroCard(
                         macro: macro,
                         remotes: remotes,
@@ -320,43 +329,47 @@ class _MacroCard extends StatelessWidget {
     return Card(
       key: Key('macro-card-${macro.id}'),
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 8, 14),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s16,
+          AppSpacing.s16,
+          AppSpacing.s8,
+          AppSpacing.s16,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Color.alphaBlend(
-                      colors.primary.withValues(alpha: 0.18),
-                      colors.surfaceContainerHigh,
-                    ),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(
-                    Icons.auto_awesome_motion_rounded,
-                    color: colors.primary,
-                    size: 21,
+                IconContainer.glyph(
+                  icon: Icons.auto_awesome_motion_rounded,
+                  size: AppSizes.iconContainerSm,
+                  iconColor: colors.primary,
+                  backgroundColor: Color.alphaBlend(
+                    colors.primary.withValues(alpha: 0.18),
+                    colors.surfaceContainerHigh,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.s16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         macro.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       Text(
                         '${macro.steps.length} ${macro.steps.length == 1 ? 'step' : 'steps'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -378,18 +391,18 @@ class _MacroCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.s8),
             for (var index = 0; index < macro.steps.length; index++)
               Padding(
-                padding: const EdgeInsets.only(left: 4, right: 6, bottom: 4),
+                padding: const EdgeInsets.only(left: AppSpacing.s8, right: AppSpacing.s8, bottom: AppSpacing.s8),
                 child: Row(
                   children: [
                     SizedBox(
-                      width: 24,
+                      width: AppSpacing.s24,
                       child: isRunning && runningStepIndex == index
                           ? SizedBox(
-                              width: 14,
-                              height: 14,
+                              width: AppSpacing.s16,
+                              height: AppSpacing.s16,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: colors.primary,
@@ -415,7 +428,7 @@ class _MacroCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpacing.s8),
                     Text(
                       '${macro.steps[index].delayMs} ms',
                       style: theme.textTheme.labelSmall?.copyWith(
@@ -425,7 +438,7 @@ class _MacroCard extends StatelessWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.s8),
             Row(
               children: [
                 Expanded(
@@ -441,14 +454,14 @@ class _MacroCard extends StatelessWidget {
                   ),
                 ),
                 if (isRunning) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.s8),
                   OutlinedButton(
                     key: const Key('stop-macro'),
                     onPressed: onStop,
                     child: const Text('Stop'),
                   ),
                 ],
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.s8),
               ],
             ),
           ],
@@ -487,10 +500,8 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
   }
 
   Future<void> _addStep(List<MacroActionOption> options) async {
-    final step = await showModalBottomSheet<MacroStep>(
+    final step = await showGlassSheet<MacroStep>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) => _AddMacroStepSheet(options: options),
     );
     if (step != null && mounted) {
@@ -551,7 +562,7 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
             icon: const Icon(Icons.check_rounded),
             label: const Text('Save'),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.s8),
         ],
       ),
       body: Builder(
@@ -582,7 +593,12 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
               .toList();
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s16,
+              AppSpacing.s8,
+              AppSpacing.s16,
+              AppSpacing.s32,
+            ),
             children: [
               TextField(
                 key: const Key('macro-name'),
@@ -594,7 +610,7 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                   prefixIcon: Icon(Icons.label_outline_rounded),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.s16),
               Row(
                 children: [
                   Expanded(
@@ -613,7 +629,7 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 'Each step waits its delay, then sends the button’s IR code. Reorder steps with the handle.',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -622,13 +638,13 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                 ),
               ),
               if (options.isEmpty) ...[
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.s16),
                 Container(
                   key: const Key('macro-no-actions'),
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.s16),
                   decoration: BoxDecoration(
                     color: colors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(AppRadii.md),
                     border: Border.all(
                       color: colors.outlineVariant.withValues(alpha: 0.45),
                     ),
@@ -642,7 +658,7 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                   ),
                 ),
               ] else if (excludedAc.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   'Not available in macros: ${excludedAc.map((r) => r.name).join(', ')}.',
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -650,16 +666,16 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.s16),
               if (_steps.isEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 22,
+                    horizontal: AppSpacing.s16,
+                    vertical: AppSpacing.s24,
                   ),
                   decoration: BoxDecoration(
                     color: colors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadii.md),
                     border: Border.all(
                       color: colors.outlineVariant.withValues(alpha: 0.45),
                     ),
@@ -690,11 +706,11 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                     final step = _steps[index];
                     return Card(
                       key: ValueKey<String>('step-$index-${step.remoteId}'),
-                      margin: const EdgeInsets.only(bottom: 8),
+                      margin: const EdgeInsets.only(bottom: AppSpacing.s8),
                       child: ListTile(
                         contentPadding: const EdgeInsets.only(
-                          left: 12,
-                          right: 2,
+                          left: AppSpacing.s16,
+                          right: AppSpacing.s0,
                         ),
                         title: Text(
                           '${index + 1}. ${step.label}',
@@ -704,6 +720,8 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                         ),
                         subtitle: Text(
                           'Delay before sending · ${step.delayMs} ms',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         onTap: () => _editDelay(index),
                         trailing: Row(
@@ -729,13 +747,13 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                   },
                 ),
               if (_error != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.s16),
                 Container(
                   key: const Key('macro-editor-error'),
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.s16),
                   decoration: BoxDecoration(
                     color: colors.errorContainer,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
                   ),
                   child: Text(
                     _error!,
@@ -746,9 +764,9 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.s16),
               SizedBox(
-                height: 52,
+                height: AppSizes.touchTarget,
                 child: FilledButton.icon(
                   key: const Key('macro-save-bottom'),
                   onPressed: _save,
@@ -804,6 +822,7 @@ class _EditDelayDialogState extends State<_EditDelayDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
+      scrollable: true,
       title: const Text('Step delay'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -815,7 +834,7 @@ class _EditDelayDialogState extends State<_EditDelayDialog> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s16),
           TextField(
             key: const Key('macro-step-delay-input'),
             controller: _controller,
@@ -917,11 +936,19 @@ class _AddMacroStepSheetState extends State<_AddMacroStepSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final media = MediaQuery.of(context);
+    final bottomInset = media.viewInsets.bottom > media.padding.bottom
+        ? media.viewInsets.bottom
+        : media.padding.bottom;
     final actions = _optionsFor(_selectedRemoteId);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, 22 + bottomInset),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s16 + bottomInset,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -932,7 +959,7 @@ class _AddMacroStepSheetState extends State<_AddMacroStepSheet> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             'Pick a saved remote, one of its buttons and how long to wait before pressing it.',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -940,7 +967,7 @@ class _AddMacroStepSheetState extends State<_AddMacroStepSheet> {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.s16),
           DropdownButtonFormField<String>(
             key: ValueKey<String>('macro-step-remote-$_selectedRemoteId'),
             initialValue: _selectedRemoteId,
@@ -971,7 +998,7 @@ class _AddMacroStepSheetState extends State<_AddMacroStepSheet> {
               });
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s16),
           DropdownButtonFormField<String>(
             key: ValueKey<String>(
               'macro-step-action-$_selectedRemoteId-$_selectedActionId',
@@ -1002,7 +1029,7 @@ class _AddMacroStepSheetState extends State<_AddMacroStepSheet> {
               }
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s16),
           TextField(
             key: const Key('macro-step-delay'),
             controller: _delay,
@@ -1015,7 +1042,7 @@ class _AddMacroStepSheetState extends State<_AddMacroStepSheet> {
             ),
           ),
           if (_error != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.s8),
             Text(
               _error!,
               key: const Key('macro-step-error'),
@@ -1025,7 +1052,7 @@ class _AddMacroStepSheetState extends State<_AddMacroStepSheet> {
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           Row(
             children: [
               Expanded(
@@ -1034,7 +1061,7 @@ class _AddMacroStepSheetState extends State<_AddMacroStepSheet> {
                   child: const Text('Cancel'),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.s8),
               Expanded(
                 flex: 2,
                 child: FilledButton.icon(

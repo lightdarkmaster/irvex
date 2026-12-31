@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
+import '../../../../app/widgets/icon_container.dart';
+
 /// Centered loading state with a short friendly message.
 class FriendlyLoadingView extends StatelessWidget {
   const FriendlyLoadingView({
     super.key,
     required this.message,
-    this.padding = const EdgeInsets.all(32),
+    this.padding = const EdgeInsets.all(AppSpacing.s32),
   });
 
   final String message;
@@ -21,11 +24,11 @@ class FriendlyLoadingView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(
-              width: 32,
-              height: 32,
+              width: AppSpacing.s32,
+              height: AppSpacing.s32,
               child: CircularProgressIndicator(strokeWidth: 3),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.s16),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -48,7 +51,7 @@ class FriendlyErrorView extends StatelessWidget {
     required this.message,
     required this.onRetry,
     this.icon = Icons.error_outline_rounded,
-    this.padding = const EdgeInsets.all(24),
+    this.padding = const EdgeInsets.all(AppSpacing.s24),
   });
 
   final String title;
@@ -67,24 +70,22 @@ class FriendlyErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: colors.errorContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: colors.onErrorContainer, size: 30),
+            IconContainer.glyph(
+              icon: icon,
+              size: AppSizes.iconContainerLg,
+              iconColor: colors.onErrorContainer,
+              backgroundColor: colors.errorContainer,
+              circular: true,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.s16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
+              style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.s8),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -93,7 +94,7 @@ class FriendlyErrorView extends StatelessWidget {
                 height: 1.4,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.s24),
             FilledButton.tonalIcon(
               key: const Key('retry-button'),
               onPressed: onRetry,
@@ -117,7 +118,7 @@ class FriendlyEmptyView extends StatelessWidget {
     this.iconColor,
     this.action,
     this.secondaryAction,
-    this.padding = const EdgeInsets.all(24),
+    this.padding = const EdgeInsets.all(AppSpacing.s24),
   });
 
   final IconData icon;
@@ -139,28 +140,26 @@ class FriendlyEmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                color: Color.alphaBlend(
-                  accent.withValues(alpha: 0.16),
-                  colors.surfaceContainerHigh,
-                ),
-                shape: BoxShape.circle,
+            IconContainer.glyph(
+              icon: icon,
+              size: AppSizes.iconContainerLg,
+              iconColor: accent,
+              backgroundColor: Color.alphaBlend(
+                accent.withValues(alpha: 0.16),
+                colors.surfaceContainerHigh,
               ),
-              child: Icon(icon, color: accent, size: 36),
+              circular: true,
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.s16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
+              style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.s8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 360),
               child: Text(
@@ -172,9 +171,12 @@ class FriendlyEmptyView extends StatelessWidget {
                 ),
               ),
             ),
-            if (action != null) ...[const SizedBox(height: 22), action!],
+            if (action != null) ...[
+              const SizedBox(height: AppSpacing.s24),
+              action!,
+            ],
             if (secondaryAction != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.s8),
               secondaryAction!,
             ],
           ],

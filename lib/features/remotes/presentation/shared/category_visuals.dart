@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/design_tokens.dart';
-import '../../../../app/widgets/device_artwork.dart';
+import '../../../../app/widgets/icon_container.dart';
 import '../../domain/device_category.dart';
 
 /// Category emblem backed by the bundled Fluent Emoji 3D artwork.
@@ -12,7 +12,7 @@ class CategoryIconBubble extends StatelessWidget {
   const CategoryIconBubble({
     super.key,
     required this.category,
-    this.size = 48,
+    this.size = AppSizes.iconContainerMd,
     this.filled = false,
   });
 
@@ -22,29 +22,11 @@ class CategoryIconBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = AppColors.categoryTint(category);
-    final artwork = DeviceArtwork(
+    return IconContainer.artwork(
       category: category,
-      size: size * 0.82,
+      size: size,
+      filled: filled,
       showGlow: filled,
-    );
-    if (!filled) {
-      return SizedBox(
-        width: size,
-        height: size,
-        child: Center(child: artwork),
-      );
-    }
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: tint.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(size * 0.3),
-        border: Border.all(color: tint.withValues(alpha: 0.18), width: 0.9),
-      ),
-      child: artwork,
     );
   }
 }
@@ -55,7 +37,7 @@ class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppSpacing.s16),
     this.borderRadius = AppRadii.lg,
     this.color,
     this.borderColor,

@@ -126,6 +126,16 @@ abstract final class AppSizes {
   static const double artworkSmall = 40;
   static const double artworkEmpty = 112;
   static const double listBottomInset = 128;
+  static const double popularBrandCardWidth = 128;
+  static const double blankGridPreviewHeight = 192;
+
+  /// Fixed icon container sizes. Glyphs and 3D artwork sit at
+  /// [iconGlyphRatio] of the container so every mark has the same optical
+  /// weight regardless of where it appears.
+  static const double iconContainerSm = 40;
+  static const double iconContainerMd = 56;
+  static const double iconContainerLg = 72;
+  static const double iconGlyphRatio = 0.58;
 }
 
 /// One font family, four sizes. Weight and colour carry the remaining

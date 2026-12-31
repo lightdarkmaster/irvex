@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../core/settings/ui_settings.dart';
 import '../../application/ir_transmitter.dart';
 import '../../application/saved_remotes_controller.dart';
@@ -17,6 +18,7 @@ import '../shared/ir_hardware_banner.dart';
 import '../shared/remote_button.dart';
 import '../shared/remote_settings_sheet.dart';
 import '../shared/save_remote_sheet.dart';
+import '../shared/setup_step_indicator.dart';
 import '../tv/tv_remote_slab.dart';
 
 const Map<String, Color> _lightGlowColors = <String, Color>{
@@ -160,10 +162,8 @@ class _GenericFixedRemoteScreenState
 
   Future<void> _openSaveSheet() async {
     final existing = _resolveSaved(watch: false);
-    final result = await showModalBottomSheet<SaveRemoteResult>(
+    final result = await showGlassSheet<SaveRemoteResult>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) => SaveRemoteSheet(
         initialName: existing?.name ?? _defaultName,
         initialRoom: existing?.room ?? roomPresets.first,
@@ -230,18 +230,16 @@ class _GenericFixedRemoteScreenState
     ];
 
     final glassFill = settings.flatMode
-        ? (dark ? const Color(0xFF101319) : colors.surfaceContainerLow)
-        : (dark
-              ? const Color(0xFF0D1118).withValues(alpha: 0.6)
-              : Colors.white.withValues(alpha: 0.62));
+        ? AppColors.flatGlassFill(theme.brightness)
+        : AppColors.glassFill(theme.brightness);
     final appBarFill = Container(
       decoration: BoxDecoration(
         color: glassFill,
         border: Border(
           bottom: BorderSide(
             color: settings.flatMode
-                ? colors.outlineVariant.withValues(alpha: 0.5)
-                : Colors.white.withValues(alpha: dark ? 0.1 : 0.6),
+                ? colors.outlineVariant
+                : AppColors.glassBorder(theme.brightness),
             width: 0.7,
           ),
         ),
@@ -249,7 +247,7 @@ class _GenericFixedRemoteScreenState
     );
     final emblem = CategoryIconBubble(
       category: category,
-      size: 46,
+      size: AppSizes.iconContainerMd,
       filled: true,
     );
 
@@ -292,7 +290,7 @@ class _GenericFixedRemoteScreenState
                 currentSaved.isFavorite
                     ? Icons.star_rounded
                     : Icons.star_outline_rounded,
-                color: currentSaved.isFavorite ? const Color(0xFFF5B942) : null,
+                color: currentSaved.isFavorite ? AppColors.accent : null,
               ),
             ),
             IconButton(
@@ -308,7 +306,7 @@ class _GenericFixedRemoteScreenState
             onPressed: () => showRemoteSettingsSheet(context),
             icon: const Icon(Icons.tune_rounded),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.s8),
         ],
       ),
       body: Stack(
@@ -332,17 +330,24 @@ class _GenericFixedRemoteScreenState
               children: [
                 Expanded(
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(12, topInset, 12, 24),
+                    padding: EdgeInsets.fromLTRB(AppSpacing.s16, topInset, AppSpacing.s16, AppSpacing.s24),
                     children: [
                       if (showSetupStep) ...[
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 2, 8, 10),
-                          child: _FixedStepIndicator(accent: accent),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.s8,
+                            AppSpacing.s8,
+                            AppSpacing.s8,
+                            AppSpacing.s8,
+                          ),
+                          child: SetupStepIndicator(
+                            currentStep: 3,
+                            accentColor: accent,
+                          ),
                         ),
                       ],
                       GlassPanel(
-                        padding: const EdgeInsets.all(13),
-                        borderRadius: 24,
+                        padding: const EdgeInsets.all(AppSpacing.s16),
                         child: Row(
                           children: [
                             if (widget.heroTag != null)
@@ -358,7 +363,7 @@ class _GenericFixedRemoteScreenState
                               )
                             else
                               emblem,
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.s16),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,7 +376,7 @@ class _GenericFixedRemoteScreenState
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: AppSpacing.s8),
                                   Text(
                                     '${codeSet.brand} · ${codeSet.model}',
                                     maxLines: 1,
@@ -381,11 +386,13 @@ class _GenericFixedRemoteScreenState
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: AppSpacing.s8),
                                   Text(
                                     currentSaved != null
                                         ? currentSaved.room
                                         : 'Tested code set · not saved yet',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: colors.onSurfaceVariant,
                                     ),
@@ -394,37 +401,39 @@ class _GenericFixedRemoteScreenState
                               ),
                             ),
                             AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 180),
+                              duration: AppMotion.fast,
                               child: _isSending
                                   ? Container(
                                       key: const Key(
                                         'remote-sending-indicator',
                                       ),
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 7,
+                                        horizontal: AppSpacing.s8,
+                                        vertical: AppSpacing.s8,
                                       ),
                                       decoration: BoxDecoration(
                                         color: accent,
                                         borderRadius: BorderRadius.circular(
-                                          999,
+                                          AppRadii.pill,
                                         ),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           SizedBox(
-                                            width: 13,
-                                            height: 13,
+                                            width:
+                                                AppSizes.iconContainerSm * 0.32,
+                                            height:
+                                                AppSizes.iconContainerSm * 0.32,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
                                               color: category.onAccent,
                                             ),
                                           ),
-                                          const SizedBox(width: 6),
+                                          const SizedBox(width: AppSpacing.s8),
                                           Text(
                                             'IR sending',
-                                            style: theme.textTheme.labelSmall
+                                            style: theme.textTheme.labelMedium
                                                 ?.copyWith(
                                                   color: category.onAccent,
                                                   fontWeight: FontWeight.w800,
@@ -438,16 +447,16 @@ class _GenericFixedRemoteScreenState
                           ],
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.s8),
                       const IrHardwareBanner(),
                       if (_sendError != null) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpacing.s8),
                         Container(
                           key: const Key('device-send-error'),
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(AppSpacing.s16),
                           decoration: BoxDecoration(
                             color: colors.errorContainer,
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.circular(AppRadii.md),
                           ),
                           child: Text(
                             _sendError!,
@@ -458,7 +467,7 @@ class _GenericFixedRemoteScreenState
                           ),
                         ),
                       ],
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s16),
                       Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 360),
@@ -481,12 +490,12 @@ class _GenericFixedRemoteScreenState
                         ),
                       ),
                       if (missing.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.s16),
                         GlassPanel(
                           key: const Key('remote-limited-note'),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 11,
+                            horizontal: AppSpacing.s16,
+                            vertical: AppSpacing.s8,
                           ),
                           borderRadius: 18,
                           blur: 16,
@@ -498,7 +507,7 @@ class _GenericFixedRemoteScreenState
                                 size: 17,
                                 color: colors.onSurfaceVariant,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppSpacing.s8),
                               Expanded(
                                 child: Text(
                                   'Not in this code set: ${missing.join(', ')}. Those buttons are hidden.',
@@ -517,14 +526,17 @@ class _GenericFixedRemoteScreenState
                 ),
                 if (currentSaved == null)
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + bottomInset),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s8,
+                      AppSpacing.s16,
+                      AppSpacing.s8 + bottomInset,
+                    ),
                     child: GlassPanel(
-                      padding: const EdgeInsets.all(7),
-                      borderRadius: 26,
-                      blur: 18,
+                      padding: const EdgeInsets.all(AppSpacing.s8),
                       child: SizedBox(
                         width: double.infinity,
-                        height: 54,
+                        height: AppSizes.touchTarget,
                         child: FilledButton.icon(
                           key: const Key('save-remote-bar'),
                           onPressed: _openSaveSheet,
@@ -532,7 +544,7 @@ class _GenericFixedRemoteScreenState
                             backgroundColor: accent,
                             foregroundColor: category.onAccent,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(19),
+                              borderRadius: BorderRadius.circular(AppRadii.md),
                             ),
                           ),
                           icon: const Icon(Icons.bookmark_add_rounded),
@@ -546,58 +558,6 @@ class _GenericFixedRemoteScreenState
           ),
         ],
       ),
-    );
-  }
-}
-
-class _FixedStepIndicator extends StatelessWidget {
-  const _FixedStepIndicator({required this.accent});
-
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              'Step 4 of 4',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              'Remote',
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            for (var i = 0; i < 4; i++) ...[
-              Expanded(
-                child: Container(
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
-              if (i != 3) const SizedBox(width: 6),
-            ],
-          ],
-        ),
-      ],
     );
   }
 }
@@ -673,14 +633,14 @@ class _FixedRemotePad extends StatelessWidget {
             if (section.grid) {
               // Fit the widest grid row inside the slab, so wide layouts such
               // as the 44-key colour grid never overflow narrow phones.
-              const spacing = 8.0;
+              const spacing = AppSpacing.s8;
               final fit =
                   ((constraints.maxWidth - row.length * spacing) / row.length)
-                      .clamp(38.0, section.buttonSize)
+                      .clamp(AppSizes.touchTarget, section.buttonSize)
                       .toDouble();
               rows.add(
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s8),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -702,7 +662,7 @@ class _FixedRemotePad extends StatelessWidget {
             } else {
               rows.add(
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s8),
                   child: Wrap(
                     alignment: WrapAlignment.center,
                     spacing: 10,
@@ -730,17 +690,15 @@ class _FixedRemotePad extends StatelessWidget {
                 if (section.title != null) ...[
                   Text(
                     section.title!.toUpperCase(),
-                    style: const TextStyle(
-                      color: Color(0x99FFFFFF),
-                      fontSize: 9.5,
+                    style: AppTypography.overline.copyWith(
+                      color: const Color(0x99FFFFFF),
                       fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.s8),
                 ],
                 ...rows,
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.s8),
               ],
             ),
           );

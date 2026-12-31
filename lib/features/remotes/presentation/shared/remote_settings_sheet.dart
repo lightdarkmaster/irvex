@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../core/settings/ui_settings.dart';
 import 'glass.dart';
 
@@ -22,7 +23,10 @@ class RemoteSettingsSheet extends ConsumerWidget {
     final controller = ref.read(uiSettingsProvider.notifier);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final media = MediaQuery.of(context);
+    final bottomInset = media.viewInsets.bottom > media.padding.bottom
+        ? media.viewInsets.bottom
+        : media.padding.bottom;
 
     Widget toggleTile({
       required Key key,
@@ -38,17 +42,15 @@ class RemoteSettingsSheet extends ConsumerWidget {
           Colors.transparent,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.35),
-          ),
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          side: BorderSide(color: colors.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,
         child: SwitchListTile(
           key: key,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 2,
+            horizontal: AppSpacing.s16,
+            vertical: AppSpacing.s8,
           ),
           secondary: Icon(icon, color: colors.onSurfaceVariant),
           title: Text(
@@ -71,7 +73,12 @@ class RemoteSettingsSheet extends ConsumerWidget {
     }
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, 22 + bottomInset),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s16 + bottomInset,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +90,7 @@ class RemoteSettingsSheet extends ConsumerWidget {
               letterSpacing: -0.3,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             'Tune motion and visual effects. IR commands are sent the same way in every mode.',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -91,7 +98,7 @@ class RemoteSettingsSheet extends ConsumerWidget {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           toggleTile(
             key: const Key('setting-reduce-motion'),
             icon: Icons.motion_photos_off_rounded,
@@ -100,7 +107,7 @@ class RemoteSettingsSheet extends ConsumerWidget {
             value: settings.reduceMotion,
             onChanged: controller.setReduceMotion,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.s8),
           toggleTile(
             key: const Key('setting-flat-mode'),
             icon: Icons.bolt_rounded,
@@ -109,7 +116,7 @@ class RemoteSettingsSheet extends ConsumerWidget {
             value: settings.flatMode,
             onChanged: controller.setFlatMode,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(

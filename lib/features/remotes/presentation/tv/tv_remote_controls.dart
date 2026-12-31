@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../core/settings/ui_settings.dart';
 import '../../domain/code_set.dart';
 import '../../domain/remote_action_spec.dart';
@@ -65,7 +66,7 @@ class TvRemotePad extends StatelessWidget {
         final rockerHeight = veryCompact ? 108.0 : 126.0;
         final dpadSize = veryCompact ? 156.0 : 174.0;
         final rowGap = veryCompact ? 10.0 : 14.0;
-        final columnGap = veryCompact ? 4.0 : 8.0;
+        const columnGap = AppSpacing.s8;
 
         Widget rockerFor({
           required String title,
@@ -75,17 +76,22 @@ class TvRemotePad extends StatelessWidget {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Color(0x99FFFFFF),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.5,
-                  height: 1,
+              SizedBox(
+                width: sideWidth,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    style: AppTypography.overline.copyWith(
+                      color: const Color(0x99FFFFFF),
+                      fontWeight: FontWeight.w800,
+                      height: 1,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 7),
+              const SizedBox(height: AppSpacing.s8),
               RockerSwitch(
                 width: sideWidth,
                 height: rockerHeight,
@@ -124,7 +130,7 @@ class TvRemotePad extends StatelessWidget {
                     ),
                 ],
               ),
-            if (topActions.isNotEmpty) const SizedBox(height: 16),
+            if (topActions.isNotEmpty) const SizedBox(height: AppSpacing.s16),
             if (hasDpad)
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -135,7 +141,7 @@ class TvRemotePad extends StatelessWidget {
                       upAction: TvActions.volumeUp,
                       downAction: TvActions.volumeDown,
                     ),
-                    SizedBox(width: columnGap + 2),
+                    const SizedBox(width: columnGap),
                   ],
                   MetallicDpad(
                     size: dpadSize,
@@ -158,7 +164,7 @@ class TvRemotePad extends StatelessWidget {
                         : null,
                   ),
                   if (hasChannel) ...[
-                    SizedBox(width: columnGap + 2),
+                    const SizedBox(width: columnGap),
                     rockerFor(
                       title: 'CH',
                       upAction: TvActions.channelUp,
@@ -177,7 +183,7 @@ class TvRemotePad extends StatelessWidget {
                       upAction: TvActions.volumeUp,
                       downAction: TvActions.volumeDown,
                     ),
-                  if (hasVolume && hasChannel) const SizedBox(width: 42),
+                  if (hasVolume && hasChannel) const SizedBox(width: AppSpacing.s40),
                   if (hasChannel)
                     rockerFor(
                       title: 'CH',
@@ -187,7 +193,7 @@ class TvRemotePad extends StatelessWidget {
                 ],
               ),
             if (navActions.isNotEmpty || sheetActions.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.s16),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: rowGap,

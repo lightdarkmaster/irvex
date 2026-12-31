@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
+import '../../../../app/widgets/icon_container.dart';
 import '../../application/code_catalog_providers.dart';
 import '../../application/setup_controller.dart';
 import '../../domain/code_catalog.dart';
@@ -51,8 +53,25 @@ class _CategoryGrid extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
+    final scaler = MediaQuery.textScalerOf(context);
+    final titleLine = scaler.scale(14) * 1.15;
+    final metaLine = scaler.scale(12) * 1.33;
+    final computedExtent =
+        AppSizes.iconContainerMd +
+        AppSpacing.s8 +
+        titleLine * 2 +
+        AppSpacing.s8 +
+        metaLine +
+        AppSpacing.s32;
+    final cardExtent = computedExtent > 176 ? computedExtent : 176.0;
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s32,
+      ),
       children: [
         Text(
           'What are you controlling?',
@@ -61,7 +80,7 @@ class _CategoryGrid extends ConsumerWidget {
             letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.s8),
         Text(
           'Pick a device type. Brands and test codes come from the local IR database, so you only see options that have real codes.',
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -69,16 +88,16 @@ class _CategoryGrid extends ConsumerWidget {
             height: 1.4,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.s24),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: DeviceCategory.values.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            mainAxisExtent: 174,
+            mainAxisSpacing: AppSpacing.s16,
+            crossAxisSpacing: AppSpacing.s16,
+            mainAxisExtent: cardExtent,
           ),
           itemBuilder: (context, index) {
             final category = DeviceCategory.values[index];
@@ -133,7 +152,7 @@ class _CategoryCard extends StatelessWidget {
       label: '${category.label}. ${category.description}. $statusText.',
       child: ExcludeSemantics(
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: AppMotion.fast,
           decoration: BoxDecoration(
             color: isSelected
                 ? Color.alphaBlend(
@@ -141,11 +160,9 @@ class _CategoryCard extends StatelessWidget {
                     colors.surfaceContainerLow,
                   )
                 : colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
             border: Border.all(
-              color: isSelected
-                  ? category.accent
-                  : colors.outlineVariant.withValues(alpha: 0.35),
+              color: isSelected ? category.accent : colors.outlineVariant,
               width: isSelected ? 2 : 1,
             ),
           ),
@@ -153,10 +170,10 @@ class _CategoryCard extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               key: Key('category-card-${category.id}'),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               onTap: onTap,
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(AppSpacing.s16),
                 child: Stack(
                   children: [
                     Column(
@@ -164,10 +181,10 @@ class _CategoryCard extends StatelessWidget {
                       children: [
                         CategoryIconBubble(
                           category: category,
-                          size: 46,
+                          size: AppSizes.iconContainerMd,
                           filled: true,
                         ),
-                        const Spacer(),
+                        const SizedBox(height: AppSpacing.s8),
                         Text(
                           category.label,
                           maxLines: 2,
@@ -177,19 +194,19 @@ class _CategoryCard extends StatelessWidget {
                             height: 1.15,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const Spacer(),
                         Row(
                           children: [
                             if (hasCodes) ...[
                               Container(
-                                width: 6,
-                                height: 6,
+                                width: AppSpacing.s8,
+                                height: AppSpacing.s8,
                                 decoration: BoxDecoration(
                                   color: category.accent,
                                   shape: BoxShape.circle,
                                 ),
                               ),
-                              const SizedBox(width: 5),
+                              const SizedBox(width: AppSpacing.s8),
                             ],
                             Expanded(
                               child: Text(
@@ -210,18 +227,12 @@ class _CategoryCard extends StatelessWidget {
                       Positioned(
                         top: 0,
                         right: 0,
-                        child: Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            color: category.accent,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color: category.onAccent,
-                          ),
+                        child: IconContainer.glyph(
+                          icon: Icons.check_rounded,
+                          size: AppSizes.iconContainerSm,
+                          circular: true,
+                          backgroundColor: category.accent,
+                          iconColor: category.onAccent,
                         ),
                       ),
                   ],

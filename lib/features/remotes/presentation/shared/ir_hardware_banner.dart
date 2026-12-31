@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../application/ir_transmitter.dart';
 
 /// Shows a friendly loading, error, or no-IR-emitter notice.
@@ -24,8 +25,8 @@ class IrHardwareBanner extends ConsumerWidget {
         icon: Icons.sensors_rounded,
         title: 'Checking IR emitter…',
         trailing: SizedBox(
-          width: 18,
-          height: 18,
+          width: AppSpacing.s16,
+          height: AppSpacing.s16,
           child: CircularProgressIndicator(
             strokeWidth: 2,
             color: colors.onSurfaceVariant,
@@ -90,16 +91,16 @@ class _BannerFrame extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: foreground, size: 22),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +113,7 @@ class _BannerFrame extends StatelessWidget {
                   ),
                 ),
                 if (message != null) ...[
-                  const SizedBox(height: 3),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     message!,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -121,11 +122,11 @@ class _BannerFrame extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (action != null) ...[const SizedBox(height: 6), action!],
+                if (action != null) ...[const SizedBox(height: AppSpacing.s8), action!],
               ],
             ),
           ),
-          if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+          if (trailing != null) ...[const SizedBox(width: AppSpacing.s8), trailing!],
         ],
       ),
     );

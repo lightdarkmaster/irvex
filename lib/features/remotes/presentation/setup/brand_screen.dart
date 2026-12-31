@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
+import '../../../../app/widgets/icon_container.dart';
 import '../../application/code_catalog_providers.dart';
 import '../../application/setup_controller.dart';
 import '../../domain/code_catalog.dart';
 import '../../domain/device_category.dart';
 import '../custom/custom_remote_screens.dart';
 import '../shared/category_visuals.dart';
+import '../shared/glass.dart';
 import '../shared/setup_page_scaffold.dart';
 import '../shared/status_views.dart';
 import 'test_screen.dart';
@@ -45,18 +48,24 @@ class _BrandScreenState extends ConsumerState<BrandScreen> {
   Future<void> _showNotListedSheet(DeviceCategory category) async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
       context: context,
-      isScrollControlled: true,
       builder: (sheetContext) {
         final theme = Theme.of(sheetContext);
         final colors = theme.colorScheme;
-        return SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: Column(
+        final media = MediaQuery.of(sheetContext);
+        final bottomInset = media.viewInsets.bottom > media.padding.bottom
+            ? media.viewInsets.bottom
+            : media.padding.bottom;
+        return SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.s16,
+              AppSpacing.s8,
+              AppSpacing.s16,
+              AppSpacing.s16 + bottomInset,
+            ),
+            child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -66,14 +75,14 @@ class _BrandScreenState extends ConsumerState<BrandScreen> {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     'Two ways to add a device whose brand is not in the list yet.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.s16),
                   _SheetOption(
                     key: const Key('try-generic-codes'),
                     icon: Icons.auto_fix_high_rounded,
@@ -91,7 +100,7 @@ class _BrandScreenState extends ConsumerState<BrandScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.s8),
                   _SheetOption(
                     key: const Key('build-custom-remote'),
                     icon: Icons.dashboard_customize_rounded,
@@ -107,7 +116,7 @@ class _BrandScreenState extends ConsumerState<BrandScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.s16),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
@@ -118,7 +127,6 @@ class _BrandScreenState extends ConsumerState<BrandScreen> {
                 ],
               ),
             ),
-          ),
         );
       },
     );
@@ -219,16 +227,16 @@ class _BrandBody extends StatelessWidget {
     if (normalizedQuery.isEmpty && popular.isNotEmpty) {
       listChildren
         ..add(const _SectionLabel('Popular'))
-        ..add(const SizedBox(height: 10))
+        ..add(const SizedBox(height: AppSpacing.s8))
         ..add(
           SizedBox(
-            height: 84,
+            height: AppSizes.compactRowHeight,
             child: ListView.separated(
               key: const Key('popular-brands'),
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
               itemCount: popular.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s8),
               itemBuilder: (context, index) {
                 final brand = popular[index];
                 return _PopularBrandCard(
@@ -241,7 +249,7 @@ class _BrandBody extends StatelessWidget {
             ),
           ),
         )
-        ..add(const SizedBox(height: 22));
+        ..add(const SizedBox(height: AppSpacing.s24));
     }
 
     listChildren
@@ -252,29 +260,29 @@ class _BrandBody extends StatelessWidget {
               : 'Results for “${query.trim()}”',
         ),
       )
-      ..add(const SizedBox(height: 8));
+      ..add(const SizedBox(height: AppSpacing.s8));
 
     if (filtered.isEmpty) {
       listChildren.add(
         Container(
           key: const Key('no-brand-results'),
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+          padding: const EdgeInsets.all(AppSpacing.s16),
           decoration: BoxDecoration(
             color: colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: colors.outlineVariant.withValues(alpha: 0.35),
-            ),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+            border: Border.all(color: colors.outlineVariant),
           ),
           child: Column(
             children: [
-              Icon(
-                Icons.search_off_rounded,
-                size: 34,
-                color: colors.onSurfaceVariant,
+              IconContainer.glyph(
+                icon: Icons.search_off_rounded,
+                size: AppSizes.iconContainerLg,
+                iconColor: colors.onSurfaceVariant,
+                backgroundColor: colors.surfaceContainerHigh,
+                circular: true,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.s16),
               Text(
                 'No brands match “${query.trim()}”',
                 textAlign: TextAlign.center,
@@ -282,7 +290,7 @@ class _BrandBody extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 'Only brands with codes for ${category.label} appear here. Check the spelling or clear the search.',
                 textAlign: TextAlign.center,
@@ -291,7 +299,7 @@ class _BrandBody extends StatelessWidget {
                   height: 1.4,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.s16),
               TextButton.icon(
                 key: const Key('clear-brand-search'),
                 onPressed: onClearSearch,
@@ -310,8 +318,8 @@ class _BrandBody extends StatelessWidget {
           listChildren.add(
             Padding(
               padding: EdgeInsets.only(
-                top: previousLetter == null ? 0 : 14,
-                bottom: 6,
+                top: previousLetter == null ? AppSpacing.s0 : AppSpacing.s16,
+                bottom: AppSpacing.s8,
               ),
               child: Text(
                 letter,
@@ -327,7 +335,7 @@ class _BrandBody extends StatelessWidget {
         }
         listChildren.add(
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: AppSpacing.s8),
             child: _BrandTile(
               brand: brand,
               codeSetCount: catalog.codeSetsFor(category, brand).length,
@@ -341,11 +349,16 @@ class _BrandBody extends StatelessWidget {
     }
 
     listChildren
-      ..add(const SizedBox(height: 18))
+      ..add(const SizedBox(height: AppSpacing.s16))
       ..add(_NotListedCard(accent: category.accent, onTap: onNotListed));
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s32,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -356,7 +369,7 @@ class _BrandBody extends StatelessWidget {
               letterSpacing: -0.5,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             'Only brands with verified code sets for ${category.label} are listed. Pick one to start testing.',
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -364,7 +377,7 @@ class _BrandBody extends StatelessWidget {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           TextField(
             key: const Key('brand-search'),
             controller: searchController,
@@ -383,7 +396,7 @@ class _BrandBody extends StatelessWidget {
                     ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpacing.s16),
           ...listChildren,
         ],
       ),
@@ -474,11 +487,11 @@ class _PopularBrandCard extends StatelessWidget {
       label: 'Popular brand $brand',
       child: ExcludeSemantics(
         child: SizedBox(
-          width: 126,
+          width: AppSizes.popularBrandCardWidth,
           child: SurfaceCard(
             key: Key('popular-brand-$brand'),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            borderRadius: 18,
+            padding: const EdgeInsets.all(AppSpacing.s8),
+            borderRadius: AppRadii.md,
             color: selected
                 ? Color.alphaBlend(
                     accent.withValues(alpha: 0.14),
@@ -489,16 +502,11 @@ class _PopularBrandCard extends StatelessWidget {
             onTap: onTap,
             child: Row(
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Color.alphaBlend(
-                      accent.withValues(alpha: 0.2),
-                      colors.surfaceContainerHigh,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
+                IconContainer(
+                  size: AppSizes.iconContainerSm,
+                  backgroundColor: Color.alphaBlend(
+                    accent.withValues(alpha: 0.2),
+                    colors.surfaceContainerHigh,
                   ),
                   child: Text(
                     brand.substring(0, 1).toUpperCase(),
@@ -508,7 +516,7 @@ class _PopularBrandCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 9),
+                const SizedBox(width: AppSpacing.s8),
                 Expanded(
                   child: Text(
                     brand,
@@ -550,8 +558,8 @@ class _BrandTile extends StatelessWidget {
     final colors = theme.colorScheme;
     return SurfaceCard(
       key: Key('brand-tile-$brand'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      borderRadius: 18,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      borderRadius: AppRadii.md,
       borderColor: selected ? accent : null,
       color: selected
           ? Color.alphaBlend(
@@ -565,16 +573,12 @@ class _BrandTile extends StatelessWidget {
       child: ExcludeSemantics(
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Color.alphaBlend(
-                  accent.withValues(alpha: 0.18),
-                  colors.surfaceContainerHigh,
-                ),
-                shape: BoxShape.circle,
+            IconContainer(
+              size: AppSizes.iconContainerSm,
+              circular: true,
+              backgroundColor: Color.alphaBlend(
+                accent.withValues(alpha: 0.18),
+                colors.surfaceContainerHigh,
               ),
               child: Text(
                 brand.substring(0, 1).toUpperCase(),
@@ -583,20 +587,24 @@ class _BrandTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.s16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     brand,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     '$codeSetCount ${codeSetCount == 1 ? 'code set' : 'code sets'} · tap to test',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -606,7 +614,7 @@ class _BrandTile extends StatelessWidget {
             ),
             if (selected) ...[
               Icon(Icons.check_circle_rounded, color: accent, size: 22),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.s8),
             ],
             Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
           ],
@@ -628,29 +636,36 @@ class _NotListedCard extends StatelessWidget {
     final colors = theme.colorScheme;
     return SurfaceCard(
       key: const Key('not-listed-button'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      borderRadius: 20,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      borderRadius: AppRadii.md,
       semanticLabel:
           'My brand is not listed. Try generic codes or build a custom remote.',
       onTap: onTap,
       child: ExcludeSemantics(
         child: Row(
           children: [
-            CategoryIconBubble(category: DeviceCategory.custom, size: 42),
-            const SizedBox(width: 12),
+            const CategoryIconBubble(
+              category: DeviceCategory.custom,
+              size: AppSizes.iconContainerMd,
+            ),
+            const SizedBox(width: AppSpacing.s16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'My brand isn’t listed',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     'Try generic codes or build a custom remote',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -688,28 +703,25 @@ class _SheetOption extends StatelessWidget {
     final colors = theme.colorScheme;
     return Material(
       color: colors.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadii.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadii.md),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpacing.s16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: Color.alphaBlend(
-                    accent.withValues(alpha: 0.2),
-                    colors.surfaceContainerHighest,
-                  ),
-                  borderRadius: BorderRadius.circular(13),
+              IconContainer.glyph(
+                icon: icon,
+                size: AppSizes.iconContainerSm,
+                iconColor: accent,
+                backgroundColor: Color.alphaBlend(
+                  accent.withValues(alpha: 0.2),
+                  colors.surfaceContainerHighest,
                 ),
-                child: Icon(icon, color: accent, size: 22),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.s16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -720,7 +732,7 @@ class _SheetOption extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppSpacing.s8),
                     Text(
                       subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -731,7 +743,7 @@ class _SheetOption extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.s8),
               Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
             ],
           ),

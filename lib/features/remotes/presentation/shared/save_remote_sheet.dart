@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../domain/room_presets.dart';
 
 /// Values returned by the save/edit remote sheet.
@@ -100,7 +101,12 @@ class _SaveRemoteSheetState extends State<SaveRemoteSheet> {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + bottomInset),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.s16,
+          AppSpacing.s0,
+          AppSpacing.s16,
+          AppSpacing.s16 + bottomInset,
+        ),
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -115,14 +121,16 @@ class _SaveRemoteSheetState extends State<SaveRemoteSheet> {
                     letterSpacing: -0.3,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   '${widget.brand} · ${widget.model}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpacing.s16),
                 TextFormField(
                   key: const Key('save-remote-name'),
                   controller: _nameController,
@@ -139,17 +147,17 @@ class _SaveRemoteSheetState extends State<SaveRemoteSheet> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpacing.s16),
                 Text(
                   'Room',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s8),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
                   children: [
                     for (final room in roomPresets)
                       ChoiceChip(
@@ -169,7 +177,7 @@ class _SaveRemoteSheetState extends State<SaveRemoteSheet> {
                   ],
                 ),
                 if (_selectedRoom == _otherRoom) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.s16),
                   TextFormField(
                     key: const Key('save-remote-custom-room'),
                     controller: _customRoomController,
@@ -187,7 +195,7 @@ class _SaveRemoteSheetState extends State<SaveRemoteSheet> {
                     },
                   ),
                 ],
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.s8),
                 SwitchListTile(
                   key: const Key('save-remote-favorite'),
                   contentPadding: EdgeInsets.zero,
@@ -195,24 +203,28 @@ class _SaveRemoteSheetState extends State<SaveRemoteSheet> {
                     _isFavorite
                         ? Icons.star_rounded
                         : Icons.star_outline_rounded,
-                    color: _isFavorite ? const Color(0xFFF5B942) : null,
+                    color: _isFavorite ? AppColors.accent : null,
                   ),
                   title: const Text('Add to favorites'),
                   subtitle: const Text('Pin this remote at the top of Home'),
                   value: _isFavorite,
                   onChanged: (value) => setState(() => _isFavorite = value),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.s16),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
                         key: const Key('save-remote-later'),
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Not now'),
+                        child: const Text(
+                          'Not now',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.s8),
                     Expanded(
                       flex: 2,
                       child: FilledButton.icon(
@@ -225,6 +237,8 @@ class _SaveRemoteSheetState extends State<SaveRemoteSheet> {
                         icon: const Icon(Icons.check_rounded),
                         label: Text(
                           widget.isEditing ? 'Save changes' : 'Save remote',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),

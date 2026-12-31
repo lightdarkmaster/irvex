@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../core/settings/ui_settings.dart';
 import 'hold_repeat.dart';
 import 'press_spring.dart';
@@ -228,41 +229,50 @@ class _RemoteButtonState extends ConsumerState<RemoteButton>
     final Widget content;
     if (widget.isBusy) {
       content = SizedBox(
-        width: 22,
-        height: 22,
+        width: AppSpacing.s24,
+        height: AppSpacing.s24,
         child: CircularProgressIndicator(strokeWidth: 2.4, color: foreground),
       );
     } else if (widget.icon != null && widget.showLabel) {
       content = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(widget.icon, size: 24, color: foreground),
-          const SizedBox(height: 2),
+          Icon(widget.icon, size: AppSizes.iconContainerSm * AppSizes.iconGlyphRatio, color: foreground),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             widget.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: AppTypography.label.copyWith(
               color: foreground,
-              fontSize: 10.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.1,
               height: 1.1,
             ),
           ),
         ],
       );
     } else if (widget.icon != null) {
-      content = Icon(widget.icon, size: 28, color: foreground);
+      content = Icon(
+        widget.icon,
+        size: AppSizes.iconContainerSm * AppSizes.iconGlyphRatio,
+        color: foreground,
+      );
     } else {
       content = Text(
         widget.label,
-        style: TextStyle(
-          color: foreground,
-          fontSize: widget.showLabel ? 21 : 12,
-          fontWeight: FontWeight.w800,
-          height: 1.0,
-        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: widget.showLabel
+            ? AppTypography.title.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w800,
+                height: 1.0,
+              )
+            : AppTypography.label.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w800,
+                height: 1.0,
+              ),
       );
     }
 

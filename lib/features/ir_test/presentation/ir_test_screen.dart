@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/design_tokens.dart';
+import '../../../app/widgets/icon_container.dart';
 import '../../../core/ir/frequency_format.dart';
 import '../../../core/ir/ir_bridge.dart';
 import '../application/ir_test_controller.dart';
@@ -22,21 +24,16 @@ class IrTestScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Row(
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                Icons.settings_remote_rounded,
-                size: 20,
-                color: colors.onPrimaryContainer,
-              ),
+            IconContainer.glyph(
+              icon: Icons.settings_remote_rounded,
+              size: AppSizes.iconContainerSm,
+              iconColor: colors.onPrimaryContainer,
+              backgroundColor: colors.primaryContainer,
             ),
-            const SizedBox(width: 10),
-            const Text('IRVEX'),
+            const SizedBox(width: AppSpacing.s8),
+            const Flexible(
+              child: Text('IRVEX', maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
         actions: [
@@ -46,7 +43,7 @@ class IrTestScreen extends ConsumerWidget {
             onPressed: () => ref.invalidate(irTestControllerProvider),
             icon: const Icon(Icons.refresh_rounded),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.s8),
         ],
       ),
       body: SafeArea(
@@ -82,7 +79,7 @@ class _LoadingView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           CircularProgressIndicator(),
-          SizedBox(height: 16),
+          SizedBox(height: AppSpacing.s16),
           Text('Checking IR hardware…'),
         ],
       ),
@@ -102,16 +99,21 @@ class _ProbeErrorView extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s16,
+        AppSpacing.s16,
+        AppSpacing.s32,
+      ),
       children: [
         const _ScreenHeading(),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.s24),
         Container(
           key: const Key('ir-probe-error'),
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(AppSpacing.s16),
           decoration: BoxDecoration(
             color: colors.errorContainer,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,7 +124,7 @@ class _ProbeErrorView extends StatelessWidget {
                     Icons.error_outline_rounded,
                     color: colors.onErrorContainer,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.s8),
                   Expanded(
                     child: Text(
                       'Could not check the IR hardware',
@@ -134,14 +136,14 @@ class _ProbeErrorView extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 message,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onErrorContainer,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.s16),
               FilledButton.tonalIcon(
                 key: const Key('retry-ir-probe'),
                 onPressed: onRetry,
@@ -172,26 +174,31 @@ class _TestView extends StatelessWidget {
     final capabilities = state.capabilities;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s32,
+      ),
       children: [
         const _ScreenHeading(),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.s24),
         if (!capabilities.hasEmitter) ...[
           const _NoEmitterBanner(),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
         ],
         _EmitterCard(capabilities: capabilities),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s16),
         _SignalCard(
           state: state,
           onSelectFrequency: onSelectFrequency,
           onSend: onSend,
         ),
         if (state.lastOutcome case final outcome?) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           _RevealOnMount(child: _ResultCard(outcome: outcome)),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s16),
         const _HowToCard(),
       ],
     );
@@ -214,7 +221,7 @@ class _ScreenHeading extends StatelessWidget {
             letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.s8),
         Text(
           'Check that Android can see your phone’s IR blaster and fire a test burst.',
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -236,16 +243,16 @@ class _NoEmitterBanner extends StatelessWidget {
 
     return Container(
       key: const Key('no-ir-banner'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: colors.errorContainer,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.sensors_off_rounded, color: colors.onErrorContainer),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.s16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,7 +264,7 @@ class _NoEmitterBanner extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   'The native bridge is working, but Android reports no infrared blaster on this phone. Nothing can be transmitted from this device.',
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -290,28 +297,24 @@ class _EmitterCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: hasEmitter
-                      ? colors.primaryContainer
-                      : colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  hasEmitter
-                      ? Icons.sensors_rounded
-                      : Icons.sensors_off_rounded,
-                  color: hasEmitter
-                      ? colors.onPrimaryContainer
-                      : colors.onSurfaceVariant,
-                ),
+              IconContainer.glyph(
+                icon: hasEmitter
+                    ? Icons.sensors_rounded
+                    : Icons.sensors_off_rounded,
+                size: AppSizes.iconContainerSm,
+                iconColor: hasEmitter
+                    ? colors.onPrimaryContainer
+                    : colors.onSurfaceVariant,
+                backgroundColor: hasEmitter
+                    ? colors.primaryContainer
+                    : colors.surfaceContainerHighest,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.s16),
               Expanded(
                 child: Text(
                   'IR emitter',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -324,7 +327,7 @@ class _EmitterCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.s16),
           if (!hasEmitter)
             Text(
               'ConsumerIrManager.hasIrEmitter() returned false.',
@@ -346,7 +349,7 @@ class _EmitterCard extends StatelessWidget {
                 color: colors.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.s8),
             Wrap(
               key: const Key('carrier-ranges'),
               spacing: 8,
@@ -355,12 +358,12 @@ class _EmitterCard extends StatelessWidget {
                 for (final range in capabilities.ranges)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                      horizontal: AppSpacing.s8,
+                      vertical: AppSpacing.s8,
                     ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                     child: Text(
                       formatFrequencyRange(range.minHz, range.maxHz),
@@ -417,14 +420,14 @@ class _SignalCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             'A diagnostic carrier burst for checking the emitter. It is not an encoded remote-control code.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           KeyedSubtree(
             key: const Key('ir-frequency-dropdown'),
             child: DropdownButtonFormField<int>(
@@ -455,14 +458,14 @@ class _SignalCard extends StatelessWidget {
                     },
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.s16),
           Container(
             key: const Key('pattern-preview'),
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.s16),
             decoration: BoxDecoration(
               color: colors.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.sm),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,7 +476,7 @@ class _SignalCard extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   '${DiagnosticBurst.pulseMicroseconds} µs on / ${DiagnosticBurst.pulseMicroseconds} µs off × ${DiagnosticBurst.pulsePairs} · ${DiagnosticBurst.totalMilliseconds} ms total',
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -483,17 +486,19 @@ class _SignalCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           SizedBox(
             width: double.infinity,
-            height: 52,
             child: FilledButton.icon(
               key: const Key('send-test-burst'),
               onPressed: canSend ? onSend : null,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(AppSizes.touchTarget),
+              ),
               icon: state.isSending
                   ? SizedBox(
-                      width: 18,
-                      height: 18,
+                      width: AppSizes.touchTarget / 3,
+                      height: AppSizes.touchTarget / 3,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: colors.onPrimary,
@@ -504,6 +509,9 @@ class _SignalCard extends StatelessWidget {
                 state.isSending
                     ? 'Transmitting…'
                     : 'Send test burst · ${formatFrequency(frequencyHz)}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
               ),
             ),
           ),
@@ -580,10 +588,10 @@ class _ResultCard extends StatelessWidget {
 
     return Container(
       key: const Key('ir-test-result'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,7 +602,7 @@ class _ResultCard extends StatelessWidget {
                 : Icons.error_outline_rounded,
             color: foreground,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.s16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -606,7 +614,7 @@ class _ResultCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   outcome.message,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -614,7 +622,7 @@ class _ResultCard extends StatelessWidget {
                   ),
                 ),
                 if (outcome.isSuccess && outcome.elapsedMs != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     'Native round trip: ${outcome.elapsedMs} ms',
                     style: theme.textTheme.labelMedium?.copyWith(
@@ -651,7 +659,7 @@ class _HowToCard extends StatelessWidget {
           Row(
             children: [
               Icon(Icons.lightbulb_outline_rounded, color: colors.primary),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.s8),
               Expanded(
                 child: Text(
                   'How to check the emitter',
@@ -662,7 +670,7 @@ class _HowToCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s16),
           for (var i = 0; i < steps.length; i++) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -682,7 +690,7 @@ class _HowToCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.s8),
                 Expanded(
                   child: Text(
                     steps[i],
@@ -694,7 +702,7 @@ class _HowToCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (i != steps.length - 1) const SizedBox(height: 12),
+            if (i != steps.length - 1) const SizedBox(height: AppSpacing.s16),
           ],
         ],
       ),
@@ -711,13 +719,11 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.35),
-        ),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: child,
     );
@@ -741,10 +747,13 @@ class _StatusPill extends StatelessWidget {
         : colors.onErrorContainer;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s8,
+        vertical: AppSpacing.s8,
+      ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
       ),
       child: Text(
         label,

@@ -8,6 +8,7 @@ import '../../../../core/ir/importers/flipper_ir_importer.dart';
 import '../../../../core/ir/importers/ir_import_exception.dart';
 import '../../../../core/ir/importers/pronto_hex_importer.dart';
 import '../../../../core/ir/ir_signal.dart';
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../core/settings/ui_settings.dart';
 import '../../application/ir_transmitter.dart';
 import '../../application/saved_remotes_controller.dart';
@@ -192,10 +193,8 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
 
   Future<void> _openSaveSheet() async {
     final existing = _resolveSaved(watch: false);
-    final result = await showModalBottomSheet<SaveRemoteResult>(
+    final result = await showGlassSheet<SaveRemoteResult>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) => SaveRemoteSheet(
         initialName: _draft.name,
         initialRoom: _draft.room,
@@ -253,10 +252,8 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
     final topInset = MediaQuery.paddingOf(context).top + kToolbarHeight + 8;
     final accent = DeviceCategory.custom.accent;
     final glassFill = settings.flatMode
-        ? (dark ? const Color(0xFF101319) : colors.surfaceContainerLow)
-        : (dark
-              ? const Color(0xFF0D1118).withValues(alpha: 0.6)
-              : Colors.white.withValues(alpha: 0.62));
+        ? AppColors.flatGlassFill(theme.brightness)
+        : AppColors.glassFill(theme.brightness);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -296,7 +293,7 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                 currentSaved.isFavorite
                     ? Icons.star_rounded
                     : Icons.star_outline_rounded,
-                color: currentSaved.isFavorite ? const Color(0xFFF5B942) : null,
+                color: currentSaved.isFavorite ? AppColors.accent : null,
               ),
             ),
             IconButton(
@@ -312,7 +309,7 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
             onPressed: () => showRemoteSettingsSheet(context),
             icon: const Icon(Icons.tune_rounded),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.s8),
         ],
       ),
       body: Stack(
@@ -332,34 +329,37 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
               children: [
                 Expanded(
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(16, topInset, 16, 24),
+                    padding: EdgeInsets.fromLTRB(AppSpacing.s16, topInset, AppSpacing.s16, AppSpacing.s24),
                     children: [
                       GlassPanel(
-                        padding: const EdgeInsets.all(13),
-                        borderRadius: 24,
+                        padding: const EdgeInsets.all(AppSpacing.s16),
                         child: Row(
                           children: [
                             const CategoryIconBubble(
                               category: DeviceCategory.custom,
-                              size: 46,
+                              size: AppSizes.iconContainerMd,
                               filled: true,
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.s16),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.titleLarge?.copyWith(
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: AppSpacing.s8),
                                   Text(
                                     _buttons.isEmpty
                                         ? 'Blank grid · add your own buttons'
                                         : '${_buttons.length} custom ${_buttons.length == 1 ? 'button' : 'buttons'}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: colors.onSurfaceVariant,
                                       fontWeight: FontWeight.w600,
@@ -368,6 +368,8 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                                   if (currentSaved != null)
                                     Text(
                                       currentSaved.room,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.labelSmall
                                           ?.copyWith(
                                             color: colors.onSurfaceVariant,
@@ -380,28 +382,30 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                               Container(
                                 key: const Key('remote-sending-indicator'),
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 7,
+                                  horizontal: AppSpacing.s8,
+                                  vertical: AppSpacing.s8,
                                 ),
                                 decoration: BoxDecoration(
                                   color: accent,
-                                  borderRadius: BorderRadius.circular(999),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.pill,
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const SizedBox(
-                                      width: 13,
-                                      height: 13,
-                                      child: CircularProgressIndicator(
+                                    SizedBox(
+                                      width: AppSizes.iconContainerSm * 0.32,
+                                      height: AppSizes.iconContainerSm * 0.32,
+                                      child: const CircularProgressIndicator(
                                         strokeWidth: 2,
                                         color: Color(0xFF11141B),
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: AppSpacing.s8),
                                     Text(
                                       'IR sending',
-                                      style: theme.textTheme.labelSmall
+                                      style: theme.textTheme.labelMedium
                                           ?.copyWith(
                                             color: const Color(0xFF11141B),
                                             fontWeight: FontWeight.w800,
@@ -413,16 +417,16 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.s8),
                       const IrHardwareBanner(),
                       if (_sendError != null) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpacing.s8),
                         Container(
                           key: const Key('custom-send-error'),
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(AppSpacing.s16),
                           decoration: BoxDecoration(
                             color: colors.errorContainer,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
                           ),
                           child: Text(
                             _sendError!,
@@ -433,7 +437,7 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s16),
                       Wrap(
                         alignment: WrapAlignment.center,
                         spacing: 10,
@@ -460,16 +464,15 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.s16),
                       if (_buttons.isEmpty)
                         GlassPanel(
                           key: const Key('custom-blank-grid'),
-                          padding: const EdgeInsets.fromLTRB(18, 20, 18, 22),
-                          borderRadius: 26,
+                          padding: const EdgeInsets.all(AppSpacing.s24),
                           child: Column(
                             children: [
                               SizedBox(
-                                height: 190,
+                                height: AppSizes.blankGridPreviewHeight,
                                 width: double.infinity,
                                 child: CustomPaint(
                                   painter: _BlankGridPainter(
@@ -487,14 +490,14 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpacing.s16),
                               Text(
                                 'Your blank grid is ready',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              const SizedBox(height: 5),
+                              const SizedBox(height: AppSpacing.s8),
                               Text(
                                 'Add a button with a Pronto Hex code or raw timings, or import a Flipper .ir file. Every code comes from you — IRVEX never invents one.',
                                 textAlign: TextAlign.center,
@@ -511,7 +514,7 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 380),
                             child: GlassPanel(
-                              padding: const EdgeInsets.all(16),
+                              padding: const EdgeInsets.all(AppSpacing.s16),
                               borderRadius: 28,
                               child: Wrap(
                                 alignment: WrapAlignment.center,
@@ -543,14 +546,17 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                 ),
                 if (_isNew)
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + bottomInset),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s8,
+                      AppSpacing.s16,
+                      AppSpacing.s8 + bottomInset,
+                    ),
                     child: GlassPanel(
-                      padding: const EdgeInsets.all(7),
-                      borderRadius: 26,
-                      blur: 18,
+                      padding: const EdgeInsets.all(AppSpacing.s8),
                       child: SizedBox(
                         width: double.infinity,
-                        height: 54,
+                        height: AppSizes.touchTarget,
                         child: FilledButton.icon(
                           key: const Key('save-remote-bar'),
                           onPressed: _openSaveSheet,
@@ -558,7 +564,7 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
                             backgroundColor: accent,
                             foregroundColor: DeviceCategory.custom.onAccent,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(19),
+                              borderRadius: BorderRadius.circular(AppRadii.md),
                             ),
                           ),
                           icon: const Icon(Icons.bookmark_add_rounded),
@@ -709,9 +715,17 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final media = MediaQuery.of(context);
+    final bottomInset = media.viewInsets.bottom > media.padding.bottom
+        ? media.viewInsets.bottom
+        : media.padding.bottom;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, 22 + bottomInset),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s16 + bottomInset,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -722,7 +736,7 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             'Import a real code you already have. IRVEX will encode the timing pattern, not invent a code.',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -730,7 +744,7 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.s16),
           TextField(
             key: const Key('custom-button-name'),
             controller: _name,
@@ -740,7 +754,7 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
               prefixIcon: Icon(Icons.label_outline_rounded),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s16),
           Wrap(
             spacing: 8,
             children: [
@@ -764,13 +778,13 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s16),
           if (!_rawMode)
             TextField(
               key: const Key('custom-pronto-input'),
               controller: _pronto,
               maxLines: 4,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+              style: AppTypography.label.copyWith(fontFamily: 'monospace'),
               decoration: const InputDecoration(
                 labelText: 'Pronto Hex (raw 0000 format)',
                 hintText: '0000 006D 0022 0000 0157 00AC ...',
@@ -787,7 +801,7 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
                 hintText: '38000',
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.s8),
             TextField(
               key: const Key('custom-raw-timings'),
               controller: _timings,
@@ -799,7 +813,7 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
                 alignLabelWithHint: true,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.s8),
             Text(
               'An odd number of timings gets a 10 ms trailing off gap so Android can transmit it.',
               style: theme.textTheme.bodySmall?.copyWith(
@@ -808,14 +822,14 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
             ),
           ],
           if (_error != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.s16),
             Container(
               key: const Key('custom-button-error'),
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.s16),
               decoration: BoxDecoration(
                 color: colors.errorContainer,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadii.sm),
               ),
               child: Text(
                 _error!,
@@ -826,7 +840,7 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           Row(
             children: [
               Expanded(
@@ -835,7 +849,7 @@ class _CustomButtonSheetState extends State<CustomButtonSheet> {
                   child: const Text('Cancel'),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.s8),
               Expanded(
                 flex: 2,
                 child: FilledButton.icon(
@@ -897,9 +911,17 @@ class _FlipperImportSheetState extends State<FlipperImportSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final media = MediaQuery.of(context);
+    final bottomInset = media.viewInsets.bottom > media.padding.bottom
+        ? media.viewInsets.bottom
+        : media.padding.bottom;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, 22 + bottomInset),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s16 + bottomInset,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -910,7 +932,7 @@ class _FlipperImportSheetState extends State<FlipperImportSheet> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             'Paste the contents of a Flipper IR signals file. Supported parsed protocols: NEC, NECext, Samsung32, SIRC, RC5, RC6 and Kaseikyo, plus raw timings.',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -918,12 +940,12 @@ class _FlipperImportSheetState extends State<FlipperImportSheet> {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s16),
           TextField(
             key: const Key('custom-ir-input'),
             controller: _source,
             maxLines: 8,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            style: AppTypography.label.copyWith(fontFamily: 'monospace'),
             decoration: const InputDecoration(
               labelText: 'Flipper .ir file contents',
               hintText: 'Filetype: IR signals file\nVersion: 1\n...',
@@ -931,14 +953,14 @@ class _FlipperImportSheetState extends State<FlipperImportSheet> {
             ),
           ),
           if (_error != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.s16),
             Container(
               key: const Key('custom-ir-error'),
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.s16),
               decoration: BoxDecoration(
                 color: colors.errorContainer,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadii.sm),
               ),
               child: Text(
                 _error!,
@@ -949,7 +971,7 @@ class _FlipperImportSheetState extends State<FlipperImportSheet> {
               ),
             ),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.s16),
           Row(
             children: [
               Expanded(
@@ -958,7 +980,7 @@ class _FlipperImportSheetState extends State<FlipperImportSheet> {
                   child: const Text('Cancel'),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.s8),
               Expanded(
                 flex: 2,
                 child: FilledButton.icon(
@@ -1005,6 +1027,7 @@ class _RenameButtonDialogState extends State<_RenameButtonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: const Text('Rename button'),
       content: TextField(
         key: const Key('custom-rename-input'),
@@ -1095,33 +1118,56 @@ class _CustomRemoteEditorScreenState extends State<CustomRemoteEditorScreen> {
             icon: const Icon(Icons.check_rounded),
             label: const Text('Done'),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.s8),
         ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    key: const Key('custom-editor-add'),
-                    onPressed: _addButton,
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('Add button'),
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final add = FilledButton.tonalIcon(
+                  key: const Key('custom-editor-add'),
+                  onPressed: _addButton,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text(
+                    'Add button',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('custom-editor-import'),
-                    onPressed: _importFlipper,
-                    icon: const Icon(Icons.file_download_outlined),
-                    label: const Text('Import .ir'),
+                );
+                final import = OutlinedButton.icon(
+                  key: const Key('custom-editor-import'),
+                  onPressed: _importFlipper,
+                  icon: const Icon(Icons.file_download_outlined),
+                  label: const Text(
+                    'Import .ir',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
+                );
+                final stacked =
+                    constraints.maxWidth < 300 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 18;
+                if (stacked) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      add,
+                      const SizedBox(height: AppSpacing.s8),
+                      import,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: add),
+                    const SizedBox(width: AppSpacing.s8),
+                    Expanded(child: import),
+                  ],
+                );
+              },
             ),
           ),
           Expanded(
@@ -1136,7 +1182,7 @@ class _CustomRemoteEditorScreenState extends State<CustomRemoteEditorScreen> {
                   )
                 : ReorderableListView.builder(
                     key: const Key('custom-editor-list'),
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s8, AppSpacing.s16, AppSpacing.s24),
                     itemCount: _buttons.length,
                     onReorderItem: (oldIndex, newIndex) {
                       setState(() {
@@ -1148,12 +1194,18 @@ class _CustomRemoteEditorScreenState extends State<CustomRemoteEditorScreen> {
                       final button = _buttons[index];
                       return Card(
                         key: ValueKey<String>(button.id),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
+                        margin: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
                         child: ListTile(
                           leading: const Icon(Icons.drag_handle_rounded),
-                          title: Text(button.label),
+                          title: Text(
+                            button.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           subtitle: Text(
                             '${button.signal.protocol.label} · ${button.signal.carrierFrequencyHz} Hz · ${button.signal.pattern.length} timings',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,

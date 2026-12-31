@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../core/motion/tilt_motion.dart';
 import '../../../../core/rendering/remote_shader_provider.dart';
 import '../../../../core/settings/ui_settings.dart';
@@ -194,10 +195,8 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
 
   Future<void> _openSaveSheet() async {
     final existing = _resolveSaved(watch: false);
-    final result = await showModalBottomSheet<SaveRemoteResult>(
+    final result = await showGlassSheet<SaveRemoteResult>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) => SaveRemoteSheet(
         initialName: existing?.name ?? _defaultName,
         initialRoom: existing?.room ?? roomPresets.first,
@@ -294,18 +293,16 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
     final topInset = MediaQuery.paddingOf(context).top + kToolbarHeight + 8;
 
     final glassFill = settings.flatMode
-        ? (dark ? const Color(0xFF101319) : colors.surfaceContainerLow)
-        : (dark
-              ? const Color(0xFF0D1118).withValues(alpha: 0.6)
-              : Colors.white.withValues(alpha: 0.62));
+        ? AppColors.flatGlassFill(theme.brightness)
+        : AppColors.glassFill(theme.brightness);
     final appBarFill = Container(
       decoration: BoxDecoration(
         color: glassFill,
         border: Border(
           bottom: BorderSide(
             color: settings.flatMode
-                ? colors.outlineVariant.withValues(alpha: 0.5)
-                : Colors.white.withValues(alpha: dark ? 0.1 : 0.6),
+                ? colors.outlineVariant
+                : AppColors.glassBorder(theme.brightness),
             width: 0.7,
           ),
         ),
@@ -351,7 +348,7 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
                 currentSaved.isFavorite
                     ? Icons.star_rounded
                     : Icons.star_outline_rounded,
-                color: currentSaved.isFavorite ? const Color(0xFFF5B942) : null,
+                color: currentSaved.isFavorite ? AppColors.accent : null,
               ),
             ),
             IconButton(
@@ -367,7 +364,7 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
             onPressed: _openSettingsSheet,
             icon: const Icon(Icons.tune_rounded),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.s8),
         ],
       ),
       body: Stack(
@@ -391,11 +388,11 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
               children: [
                 Expanded(
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(12, topInset, 12, 24),
+                    padding: EdgeInsets.fromLTRB(AppSpacing.s16, topInset, AppSpacing.s16, AppSpacing.s24),
                     children: [
                       if (showSetupStep)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 2, 8, 10),
+                          padding: const EdgeInsets.all(AppSpacing.s8),
                           child: SetupStepIndicator(
                             currentStep: 3,
                             accentColor: accent,
@@ -421,13 +418,13 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
                               !settings.reduceMotion && !settings.flatMode,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.s8),
                       const IrHardwareBanner(),
                       if (_sendError != null) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpacing.s8),
                         _SendErrorCard(message: _sendError!),
                       ],
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s16),
                       Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 360),
@@ -463,7 +460,7 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
                         ),
                       ),
                       if (missing.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.s16),
                         _LimitedCodeSetNote(missing: missing, accent: accent),
                       ],
                     ],
@@ -479,15 +476,13 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
                     ),
                     offsetY: 18,
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + bottomInset),
+                      padding: EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s8, AppSpacing.s16, AppSpacing.s8 + bottomInset),
                       child: GlassPanel(
-                        padding: const EdgeInsets.all(7),
-                        borderRadius: 26,
-                        blur: 18,
+                        padding: const EdgeInsets.all(AppSpacing.s8),
                         shadows: true,
                         child: SizedBox(
                           width: double.infinity,
-                          height: 54,
+                          height: AppSizes.touchTarget,
                           child: FilledButton.icon(
                             key: const Key('save-remote-bar'),
                             onPressed: _openSaveSheet,
@@ -495,7 +490,7 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
                               backgroundColor: accent,
                               foregroundColor: category.onAccent,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(19),
+                                borderRadius: BorderRadius.circular(AppRadii.md),
                               ),
                             ),
                             icon: const Icon(Icons.bookmark_add_rounded),
@@ -574,7 +569,7 @@ class _DeviceHeader extends StatelessWidget {
     final category = codeSet.category;
     final emblem = CategoryIconBubble(
       category: category,
-      size: 46,
+      size: AppSizes.iconContainerMd,
       filled: true,
     );
     final headerEmblem = heroTag == null
@@ -588,13 +583,11 @@ class _DeviceHeader extends StatelessWidget {
           );
 
     return GlassPanel(
-      padding: const EdgeInsets.all(13),
-      borderRadius: 24,
-      blur: 20,
+      padding: const EdgeInsets.all(AppSpacing.s16),
       child: Row(
         children: [
           headerEmblem,
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.s16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -608,7 +601,7 @@ class _DeviceHeader extends StatelessWidget {
                     letterSpacing: -0.3,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   '${codeSet.brand} · ${codeSet.model}',
                   maxLines: 1,
@@ -618,7 +611,7 @@ class _DeviceHeader extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   isSaved
                       ? (room ?? 'No room')
@@ -632,19 +625,19 @@ class _DeviceHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.s8),
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
+            duration: AppMotion.fast,
             child: isSending
                 ? Container(
                     key: const Key('remote-sending-indicator'),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 7,
+                      horizontal: AppSpacing.s8,
+                      vertical: AppSpacing.s8,
                     ),
                     decoration: BoxDecoration(
                       color: accent,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
                       boxShadow: [
                         BoxShadow(
                           color: accent.withValues(alpha: 0.35),
@@ -657,17 +650,17 @@ class _DeviceHeader extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         SizedBox(
-                          width: 13,
-                          height: 13,
+                          width: AppSizes.iconContainerSm * 0.32,
+                          height: AppSizes.iconContainerSm * 0.32,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             color: category.onAccent,
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.s8),
                         Text(
                           'IR sending',
-                          style: theme.textTheme.labelSmall?.copyWith(
+                          style: theme.textTheme.labelMedium?.copyWith(
                             color: category.onAccent,
                             fontWeight: FontWeight.w800,
                           ),
@@ -694,10 +687,10 @@ class _SendErrorCard extends StatelessWidget {
     final colors = theme.colorScheme;
     return Container(
       key: const Key('remote-send-error'),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: colors.errorContainer,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -707,7 +700,7 @@ class _SendErrorCard extends StatelessWidget {
             size: 20,
             color: colors.onErrorContainer,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.s8),
           Expanded(
             child: Text(
               message,
@@ -736,7 +729,7 @@ class _LimitedCodeSetNote extends StatelessWidget {
     final colors = theme.colorScheme;
     return GlassPanel(
       key: const Key('remote-limited-note'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s8),
       borderRadius: 18,
       blur: 16,
       child: Row(
@@ -747,7 +740,7 @@ class _LimitedCodeSetNote extends StatelessWidget {
             size: 17,
             color: colors.onSurfaceVariant,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.s8),
           Expanded(
             child: Text(
               'Not in this code set: ${missing.join(', ')}. Those buttons are hidden.',
@@ -809,7 +802,7 @@ class _TvMoreSheetState extends State<_TvMoreSheet> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, 22 + bottomInset),
+      padding: EdgeInsets.fromLTRB(AppSpacing.s24, AppSpacing.s8, AppSpacing.s24, AppSpacing.s24 + bottomInset),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -835,14 +828,14 @@ class _TvMoreSheetState extends State<_TvMoreSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             'Less-used buttons for ${codeSet.brand} ${codeSet.model}.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.s24),
           if (hasMenu) ...[
             Center(
               child: RemoteButton(
@@ -858,7 +851,7 @@ class _TvMoreSheetState extends State<_TvMoreSheet> {
                 onPressed: widget.canSend ? () => _send(TvActions.menu) : null,
               ),
             ),
-            if (hasAnyDigit) const SizedBox(height: 22),
+            if (hasAnyDigit) const SizedBox(height: AppSpacing.s24),
           ],
           if (hasAnyDigit)
             Center(
@@ -872,12 +865,12 @@ class _TvMoreSheetState extends State<_TvMoreSheet> {
                         for (var index = 0; index < row.length; index++) ...[
                           _digitCell(row[index]),
                           if (index != row.length - 1)
-                            const SizedBox(width: 14),
+                            const SizedBox(width: AppSpacing.s16),
                         ],
                       ],
                     ),
                     if (row != TvRemoteTemplate.numberPadRows.last)
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s16),
                   ],
                 ],
               ),

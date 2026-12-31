@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
 import '../../../../core/ir/ac/ac_state.dart';
 import '../../../../core/settings/ui_settings.dart';
 import '../../application/ir_transmitter.dart';
@@ -167,10 +168,8 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
 
   Future<void> _openSaveSheet() async {
     final existing = _resolveSaved(watch: false);
-    final result = await showModalBottomSheet<SaveRemoteResult>(
+    final result = await showGlassSheet<SaveRemoteResult>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) => SaveRemoteSheet(
         initialName: existing?.name ?? _defaultName,
         initialRoom: existing?.room ?? roomPresets.first,
@@ -232,18 +231,16 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
     final profile = codeSet.acProfile;
 
     final glassFill = settings.flatMode
-        ? (dark ? const Color(0xFF101319) : colors.surfaceContainerLow)
-        : (dark
-              ? const Color(0xFF0D1118).withValues(alpha: 0.6)
-              : Colors.white.withValues(alpha: 0.62));
+        ? AppColors.flatGlassFill(theme.brightness)
+        : AppColors.glassFill(theme.brightness);
     final appBarFill = Container(
       decoration: BoxDecoration(
         color: glassFill,
         border: Border(
           bottom: BorderSide(
             color: settings.flatMode
-                ? colors.outlineVariant.withValues(alpha: 0.5)
-                : Colors.white.withValues(alpha: dark ? 0.1 : 0.6),
+                ? colors.outlineVariant
+                : AppColors.glassBorder(theme.brightness),
             width: 0.7,
           ),
         ),
@@ -252,7 +249,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
 
     final emblem = CategoryIconBubble(
       category: category,
-      size: 46,
+      size: AppSizes.iconContainerMd,
       filled: true,
     );
 
@@ -295,7 +292,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                 currentSaved.isFavorite
                     ? Icons.star_rounded
                     : Icons.star_outline_rounded,
-                color: currentSaved.isFavorite ? const Color(0xFFF5B942) : null,
+                color: currentSaved.isFavorite ? AppColors.accent : null,
               ),
             ),
             IconButton(
@@ -311,7 +308,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
             onPressed: () => showRemoteSettingsSheet(context),
             icon: const Icon(Icons.tune_rounded),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.s8),
         ],
       ),
       body: Stack(
@@ -333,21 +330,20 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
               children: [
                 Expanded(
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(16, topInset, 16, 24),
+                    padding: EdgeInsets.fromLTRB(AppSpacing.s16, topInset, AppSpacing.s16, AppSpacing.s24),
                     children: [
                       if (showSetupStep) ...[
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
                           child: SetupStepIndicator(
                             currentStep: 3,
                             accentColor: accent,
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpacing.s8),
                       ],
                       GlassPanel(
-                        padding: const EdgeInsets.all(13),
-                        borderRadius: 24,
+                        padding: const EdgeInsets.all(AppSpacing.s16),
                         child: Row(
                           children: [
                             if (widget.heroTag != null)
@@ -363,7 +359,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                               )
                             else
                               emblem,
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.s16),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,7 +372,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: AppSpacing.s8),
                                   Text(
                                     '${codeSet.brand} · ${codeSet.model}',
                                     maxLines: 1,
@@ -386,11 +382,13 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: AppSpacing.s8),
                                   Text(
                                     currentSaved != null
                                         ? currentSaved.room
                                         : 'Tested state · not saved yet',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: colors.onSurfaceVariant,
                                     ),
@@ -399,37 +397,39 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                               ),
                             ),
                             AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 180),
+                              duration: AppMotion.fast,
                               child: _isSending
                                   ? Container(
                                       key: const Key(
                                         'remote-sending-indicator',
                                       ),
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 7,
+                                        horizontal: AppSpacing.s8,
+                                        vertical: AppSpacing.s8,
                                       ),
                                       decoration: BoxDecoration(
                                         color: accent,
                                         borderRadius: BorderRadius.circular(
-                                          999,
+                                          AppRadii.pill,
                                         ),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           SizedBox(
-                                            width: 13,
-                                            height: 13,
+                                            width:
+                                                AppSizes.iconContainerSm * 0.32,
+                                            height:
+                                                AppSizes.iconContainerSm * 0.32,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
                                               color: category.onAccent,
                                             ),
                                           ),
-                                          const SizedBox(width: 6),
+                                          const SizedBox(width: AppSpacing.s8),
                                           Text(
                                             'IR sending',
-                                            style: theme.textTheme.labelSmall
+                                            style: theme.textTheme.labelMedium
                                                 ?.copyWith(
                                                   color: category.onAccent,
                                                   fontWeight: FontWeight.w800,
@@ -443,16 +443,16 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s16),
                       const IrHardwareBanner(),
                       if (_sendError != null) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpacing.s8),
                         Container(
                           key: const Key('ac-send-error'),
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(AppSpacing.s16),
                           decoration: BoxDecoration(
                             color: colors.errorContainer,
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.circular(AppRadii.md),
                           ),
                           child: Text(
                             _sendError!,
@@ -463,9 +463,9 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 14),
+                      const SizedBox(height: AppSpacing.s16),
                       GlassPanel(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(AppSpacing.s16),
                         borderRadius: 28,
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -477,7 +477,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                                 flatMode: settings.flatMode,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.s16),
                             RemoteButton(
                               key: const Key('ac-power'),
                               label: 'Power',
@@ -496,7 +496,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: AppSpacing.s16),
                       Center(
                         child: TemperatureDial(
                           key: const Key('ac-temp-dial'),
@@ -512,7 +512,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                           stepUpKey: const Key('ac-temp-up'),
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: AppSpacing.s16),
                       _ControlSection(
                         title: 'Mode',
                         child: Wrap(
@@ -546,7 +546,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: AppSpacing.s16),
                       _ControlSection(
                         title: 'Fan speed',
                         child: Wrap(
@@ -573,7 +573,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: AppSpacing.s16),
                       _ControlSection(
                         title: 'Comfort',
                         child: Wrap(
@@ -658,7 +658,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s16),
                       Center(
                         child: Text(
                           'Every command sends the complete state (${profile?.label ?? 'AC profile'}).',
@@ -673,14 +673,17 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                 ),
                 if (currentSaved == null)
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + bottomInset),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s8,
+                      AppSpacing.s16,
+                      AppSpacing.s8 + bottomInset,
+                    ),
                     child: GlassPanel(
-                      padding: const EdgeInsets.all(7),
-                      borderRadius: 26,
-                      blur: 18,
+                      padding: const EdgeInsets.all(AppSpacing.s8),
                       child: SizedBox(
                         width: double.infinity,
-                        height: 54,
+                        height: AppSizes.touchTarget,
                         child: FilledButton.icon(
                           key: const Key('save-remote-bar'),
                           onPressed: _openSaveSheet,
@@ -688,7 +691,7 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
                             backgroundColor: accent,
                             foregroundColor: category.onAccent,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(19),
+                              borderRadius: BorderRadius.circular(AppRadii.md),
                             ),
                           ),
                           icon: const Icon(Icons.bookmark_add_rounded),
@@ -716,8 +719,7 @@ class _ControlSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return GlassPanel(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
-      borderRadius: 24,
+      padding: const EdgeInsets.all(AppSpacing.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -728,7 +730,7 @@ class _ControlSection extends StatelessWidget {
               letterSpacing: -0.1,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.s8),
           SizedBox(width: double.infinity, child: child),
         ],
       ),
@@ -755,14 +757,14 @@ class AcLcdDisplay extends StatelessWidget {
     final display = Container(
       key: const Key('ac-lcd'),
       foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadii.md),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.18),
           width: 0.9,
         ),
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadii.md),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -784,7 +786,7 @@ class AcLcdDisplay extends StatelessWidget {
       child: CustomPaint(
         painter: flatMode ? null : _LcdGlossPainter(accentColor: accentColor),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s16, AppSpacing.s16, AppSpacing.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -793,14 +795,14 @@ class AcLcdDisplay extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+                      horizontal: AppSpacing.s8,
+                      vertical: AppSpacing.s8,
                     ),
                     decoration: BoxDecoration(
                       color: state.power
                           ? accentColor.withValues(alpha: 0.24)
                           : Colors.white.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -815,12 +817,11 @@ class AcLcdDisplay extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: AppSpacing.s8),
                         Text(
                           state.power ? 'ON' : 'OFF',
-                          style: const TextStyle(
+                          style: AppTypography.label.copyWith(
                             color: Colors.white,
-                            fontSize: 9.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
                           ),
@@ -828,19 +829,23 @@ class AcLcdDisplay extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Spacer(),
-                  Text(
-                    state.mode.label.toUpperCase(),
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.82),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
+                  const SizedBox(width: AppSpacing.s8),
+                  Expanded(
+                    child: Text(
+                      state.mode.label.toUpperCase(),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label.copyWith(
+                        color: Colors.white.withValues(alpha: 0.82),
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.4,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.s8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -860,21 +865,20 @@ class AcLcdDisplay extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.s8),
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.s8),
                     child: Text(
                       state.fan.label,
-                      style: TextStyle(
+                      style: AppTypography.label.copyWith(
                         color: accentColor,
-                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.s8),
               Wrap(
                 spacing: 6,
                 runSpacing: 5,
@@ -926,12 +930,15 @@ class _LcdTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s8,
+        vertical: AppSpacing.s8,
+      ),
       decoration: BoxDecoration(
         color: active
             ? accentColor.withValues(alpha: 0.26)
             : Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
         border: Border.all(
           color: active
               ? accentColor.withValues(alpha: 0.55)
@@ -941,9 +948,8 @@ class _LcdTag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
+        style: AppTypography.label.copyWith(
           color: Colors.white.withValues(alpha: active ? 0.96 : 0.46),
-          fontSize: 9.5,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -1138,7 +1144,7 @@ class _TemperatureDialState extends State<TemperatureDial> {
                       }
                     : null,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.s8),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapDown: (details) {
@@ -1178,12 +1184,11 @@ class _TemperatureDialState extends State<TemperatureDial> {
                                 letterSpacing: -1.5,
                               ),
                             ),
-                            const SizedBox(height: 1),
+                            const SizedBox(height: AppSpacing.s0),
                             Text(
                               'TARGET',
-                              style: TextStyle(
+                              style: AppTypography.label.copyWith(
                                 color: Colors.white.withValues(alpha: 0.52),
-                                fontSize: 9,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1.8,
                               ),
@@ -1195,7 +1200,7 @@ class _TemperatureDialState extends State<TemperatureDial> {
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.s8),
               RemoteButton(
                 key: widget.stepUpKey,
                 label: 'Temp +',
@@ -1212,7 +1217,7 @@ class _TemperatureDialState extends State<TemperatureDial> {
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.s0),
           Text(
             'Drag around the dial',
             style: theme.textTheme.labelSmall?.copyWith(
@@ -1220,7 +1225,7 @@ class _TemperatureDialState extends State<TemperatureDial> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.s0),
           ExcludeSemantics(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1233,7 +1238,7 @@ class _TemperatureDialState extends State<TemperatureDial> {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: AppSpacing.s8),
                 Text(
                   '17–30 °C',
                   style: theme.textTheme.labelSmall?.copyWith(

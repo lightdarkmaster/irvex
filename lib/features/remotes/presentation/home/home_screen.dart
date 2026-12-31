@@ -7,6 +7,7 @@ import '../../../../app/theme/theme_mode_provider.dart';
 import '../../../../app/widgets/app_backdrop.dart';
 import '../../../../app/widgets/device_artwork.dart';
 import '../../../../app/widgets/glass_surface.dart';
+import '../../../../app/widgets/icon_container.dart';
 import '../../../../app/widgets/lucide_icon.dart';
 import '../../../../app/widgets/pressable.dart';
 import '../../../../core/settings/ui_settings.dart';
@@ -187,8 +188,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
           // One title travels from the expanded baseline into the compact
           // toolbar while scaling from 32 to 20 — no duplicate hidden text.
+          // Account for the user's text scale so the title, subtitle and
+          // brand mark never overlap when text is enlarged.
+          final textScaler = MediaQuery.textScalerOf(context);
           final titleFontSize = 20 + 12 * t;
-          final titleHeight = titleFontSize * (1.3 - 0.175 * t);
+          final titleHeight =
+              textScaler.scale(titleFontSize) * (1.3 - 0.175 * t);
           final collapsedCenterY = topPadding + AppSizes.navToolbarHeight / 2;
           final collapsedTop = collapsedCenterY - titleHeight / 2;
           final expandedTop =
@@ -219,7 +224,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Positioned(
                     left: AppSpacing.s16,
                     right: AppSpacing.s16,
-                    bottom: AppSpacing.s64,
+                    bottom: (constraints.maxHeight - titleTop) + AppSpacing.s8,
                     child: Opacity(
                       opacity: subtitleOpacity,
                       child: Transform.translate(
@@ -279,7 +284,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           AppSpacing.s16,
           AppSpacing.s16,
           AppSpacing.s16,
-          0,
+          AppSpacing.s0,
         ),
         sliver: SliverToBoxAdapter(
           child: _AddRemoteTile(
@@ -299,7 +304,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.s16,
-          0,
+          AppSpacing.s0,
           AppSpacing.s16,
           AppSizes.listBottomInset,
         ),
@@ -368,21 +373,19 @@ class _NavIconButton extends StatelessWidget {
           width: AppSizes.touchTarget,
           height: AppSizes.touchTarget,
           child: Center(
-            child: Container(
-              width: AppSpacing.s40,
-              height: AppSpacing.s40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: dark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.black.withValues(alpha: 0.04),
-                border: Border.all(
-                  color: AppColors.glassBorder(brightness),
-                  width: 0.9,
-                ),
+            child: IconContainer(
+              size: AppSizes.iconContainerSm,
+              circular: true,
+              backgroundColor: dark
+                  ? Colors.white.withValues(alpha: 0.06)
+                  : Colors.black.withValues(alpha: 0.04),
+              borderColor: AppColors.glassBorder(brightness),
+              child: LucideIcon(
+                icon,
+                size:
+                    AppSizes.iconContainerSm * AppSizes.iconGlyphRatio,
+                color: colors.onSurface,
               ),
-              child: LucideIcon(icon, size: 18, color: colors.onSurface),
             ),
           ),
         ),
@@ -422,17 +425,13 @@ class _AddRemoteTile extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: AppSpacing.s40,
-              height: AppSpacing.s40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.onAccent.withValues(alpha: 0.12),
-              ),
+            IconContainer(
+              size: AppSizes.iconContainerSm,
+              circular: true,
+              backgroundColor: AppColors.onAccent.withValues(alpha: 0.12),
               child: const LucideIcon(
                 AppLucide.plus,
-                size: 20,
+                size: AppSizes.iconContainerSm * AppSizes.iconGlyphRatio,
                 color: AppColors.onAccent,
               ),
             ),
@@ -448,7 +447,7 @@ class _AddRemoteTile extends ConsumerWidget {
             const SizedBox(width: AppSpacing.s8),
             const LucideIcon(
               AppLucide.arrowUpRight,
-              size: 20,
+              size: AppSizes.iconContainerSm * AppSizes.iconGlyphRatio,
               color: AppColors.onAccent,
             ),
           ],
@@ -718,7 +717,6 @@ class _HomeSections extends ConsumerWidget {
                         final heroTag = 'remote-room-${remote.id}';
                         return SizedBox(
                           width: tileWidth,
-                          height: AppSizes.compactTileHeight,
                           child: _CompactRemoteTile(
                             remote: remote,
                             heroTag: heroTag,
@@ -815,27 +813,18 @@ class _FavoriteButton extends StatelessWidget {
           width: AppSizes.touchTarget,
           height: AppSizes.touchTarget,
           child: Center(
-            child: AnimatedContainer(
-              duration: AppMotion.fast,
-              curve: AppMotion.emphasized,
-              width: AppSpacing.s40,
-              height: AppSpacing.s40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isFavorite
-                    ? AppColors.accent.withValues(alpha: 0.14)
-                    : colors.surfaceContainerHigh.withValues(alpha: 0.5),
-                border: Border.all(
-                  color: isFavorite
-                      ? AppColors.accent.withValues(alpha: 0.35)
-                      : colors.outlineVariant,
-                  width: 0.9,
-                ),
-              ),
+            child: IconContainer(
+              size: AppSizes.iconContainerSm,
+              circular: true,
+              backgroundColor: isFavorite
+                  ? AppColors.accent.withValues(alpha: 0.14)
+                  : colors.surfaceContainerHigh.withValues(alpha: 0.5),
+              borderColor: isFavorite
+                  ? AppColors.accent.withValues(alpha: 0.35)
+                  : colors.outlineVariant,
               child: LucideIcon(
                 isFavorite ? AppLucide.starFilled : AppLucide.star,
-                size: 18,
+                size: AppSizes.iconContainerSm * AppSizes.iconGlyphRatio,
                 color: isFavorite ? AppColors.accent : colors.onSurfaceVariant,
               ),
             ),
@@ -900,8 +889,10 @@ class _FavoriteRemoteCard extends StatelessWidget {
       child: GlassSurface(
         radius: AppRadii.lg,
         padding: const EdgeInsets.all(AppSpacing.s16),
-        child: SizedBox(
-          height: AppSizes.favoriteCardHeight - AppSpacing.s32,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: AppSizes.favoriteCardHeight - AppSpacing.s32,
+          ),
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
@@ -911,7 +902,7 @@ class _FavoriteRemoteCard extends StatelessWidget {
                 child: _CardTintBloom(tint: tint, size: 168),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.s40),
+                padding: const EdgeInsets.only(right: AppSpacing.s48),
                 child: Row(
                   children: [
                     Hero(
@@ -978,8 +969,8 @@ class _FavoriteRemoteCard extends StatelessWidget {
                 ),
               ),
               Positioned(
-                top: -AppSpacing.s8,
-                right: -AppSpacing.s8,
+                top: 0,
+                right: 0,
                 child: _FavoriteButton(
                   key: Key('favorite-button-${remote.id}'),
                   isFavorite: remote.isFavorite,
@@ -1152,7 +1143,7 @@ class _CompactRemoteTile extends StatelessWidget {
                     ),
                   ],
                 ),
-                const Spacer(),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
                   remote.name,
                   maxLines: 1,
@@ -1197,9 +1188,13 @@ class _FloatingDock extends StatelessWidget {
     return GlassSurface(
       radius: AppRadii.lg,
       padding: const EdgeInsets.all(AppSpacing.s8),
-      child: SizedBox(
-        height: AppSizes.dockHeight - AppSpacing.s16,
-        child: Row(
+      child: IntrinsicHeight(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSizes.dockHeight - AppSpacing.s16,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: _DockItem(
@@ -1234,7 +1229,8 @@ class _FloatingDock extends StatelessWidget {
                 onTap: onIrTest,
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1275,7 +1271,11 @@ class _DockItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            LucideIcon(icon, size: 20, color: foreground),
+            LucideIcon(
+              icon,
+              size: AppSizes.iconContainerSm * AppSizes.iconGlyphRatio,
+              color: foreground,
+            ),
             const SizedBox(height: AppSpacing.s8),
             Text(
               label,

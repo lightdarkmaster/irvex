@@ -135,6 +135,35 @@ void main() {
     // Category tints are decorative marks only; check they are distinct.
     final tints = DeviceCategory.values.map(AppColors.categoryTint).toSet();
     expect(tints, hasLength(DeviceCategory.values.length));
+
+    // Readable text on the translucent glass fill composited over the canvas.
+    final darkGlass = Color.alphaBlend(
+      AppColors.glassFill(Brightness.dark),
+      AppColors.charcoal,
+    );
+    expect(_contrast(AppColors.textPrimary, darkGlass), greaterThan(4.5));
+    expect(_contrast(AppColors.textSecondary, darkGlass), greaterThan(4.5));
+    final lightGlass = Color.alphaBlend(
+      AppColors.glassFill(Brightness.light),
+      AppColors.lightBackground,
+    );
+    expect(_contrast(AppColors.lightTextPrimary, lightGlass), greaterThan(4.5));
+    expect(
+      _contrast(AppColors.lightTextSecondary, lightGlass),
+      greaterThan(4.5),
+    );
+  });
+
+  test('icon container sizes are fixed tokens with a ~58% glyph ratio', () {
+    expect(
+      <double>[
+        AppSizes.iconContainerSm,
+        AppSizes.iconContainerMd,
+        AppSizes.iconContainerLg,
+      ],
+      <double>[40, 56, 72],
+    );
+    expect(AppSizes.iconGlyphRatio, inInclusiveRange(0.55, 0.60));
   });
 
   test('all category and line icon assets are bundled locally', () {

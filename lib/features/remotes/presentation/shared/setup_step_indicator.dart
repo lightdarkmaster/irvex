@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/design_tokens.dart';
+
 /// Compact "Step n of 4" progress indicator shown across the Add remote flow.
 class SetupStepIndicator extends StatelessWidget {
   const SetupStepIndicator({
@@ -31,40 +33,50 @@ class SetupStepIndicator extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  'Step ${currentStep + 1} of 4',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    'Step ${currentStep + 1} of 4',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                Text(
-                  stepLabels[currentStep],
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w800,
+                const SizedBox(width: AppSpacing.s8),
+                Flexible(
+                  child: Text(
+                    stepLabels[currentStep],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.s8),
             Row(
               children: [
                 for (var index = 0; index < stepLabels.length; index++) ...[
                   Expanded(
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
+                      duration: AppMotion.fast,
                       height: 4,
                       decoration: BoxDecoration(
                         color: index <= currentStep
                             ? accentColor
-                            : colors.outlineVariant.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(999),
+                            : colors.outlineVariant,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
                       ),
                     ),
                   ),
-                  if (index != stepLabels.length - 1) const SizedBox(width: 6),
+                  if (index != stepLabels.length - 1)
+                    const SizedBox(width: AppSpacing.s8),
                 ],
               ],
             ),

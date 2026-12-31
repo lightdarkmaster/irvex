@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/design_tokens.dart';
+import '../../../app/widgets/icon_container.dart';
 import '../../macros/data/macro_repository.dart';
 import '../../remotes/application/saved_remotes_controller.dart';
 import '../backup_service.dart';
@@ -153,7 +155,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.s16,
+            AppSpacing.s8,
+            AppSpacing.s16,
+            AppSpacing.s32,
+          ),
           children: [
             Text(
               'Your remotes, on your terms',
@@ -162,7 +169,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 letterSpacing: -0.3,
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: AppSpacing.s8),
             Text(
               'Export saved remotes, custom remotes and macros as JSON text. Everything stays offline — copy the text somewhere safe and paste it back to restore.',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -170,20 +177,24 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 height: 1.4,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.s16),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.all(AppSpacing.s16),
               decoration: BoxDecoration(
                 color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: colors.outlineVariant.withValues(alpha: 0.45),
-                ),
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                border: Border.all(color: colors.outlineVariant),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.inventory_2_outlined, color: colors.primary),
-                  const SizedBox(width: 10),
+                  IconContainer.glyph(
+                    icon: Icons.inventory_2_outlined,
+                    size: AppSizes.iconContainerSm,
+                    circular: true,
+                    iconColor: colors.primary,
+                    backgroundColor: colors.surfaceContainerHigh,
+                  ),
+                  const SizedBox(width: AppSpacing.s16),
                   Expanded(
                     child: Text(
                       '${remotes.length} ${remotes.length == 1 ? 'remote' : 'remotes'} · ${remotes.where((r) => r.isCustom).length} custom · $customButtonCount custom ${customButtonCount == 1 ? 'button' : 'buttons'} · ${macros.length} ${macros.length == 1 ? 'macro' : 'macros'}',
@@ -196,14 +207,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.s16),
             Card(
               margin: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.s16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -213,7 +224,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.s8),
                     Text(
                       'Creates a version ${BackupService.formatVersion} JSON backup. IR codes are not included for catalog remotes because they already ship with the app; custom buttons are included.',
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -221,7 +232,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                         height: 1.35,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.s16),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
@@ -232,28 +243,28 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       ),
                     ),
                     if (_exportText != null) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s16),
                       Container(
                         constraints: const BoxConstraints(maxHeight: 220),
                         width: double.infinity,
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(AppSpacing.s16),
                         decoration: BoxDecoration(
                           color: colors.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppRadii.sm),
                         ),
                         child: SingleChildScrollView(
                           child: SelectableText(
                             _exportText!,
                             key: const Key('backup-export-json'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'monospace',
-                              fontSize: 11.5,
+                              fontSize: AppTypography.label.fontSize,
                               height: 1.35,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.s16),
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
@@ -268,14 +279,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.s16),
             Card(
               margin: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.s16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -285,7 +296,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.s8),
                     Text(
                       'Paste a backup and restore it. Items are merged by ID: a matching remote or macro is replaced, while other existing items are kept.',
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -293,14 +304,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                         height: 1.35,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.s16),
                     TextField(
                       key: const Key('backup-import-input'),
                       controller: _importController,
                       maxLines: 7,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'monospace',
-                        fontSize: 12,
+                        fontSize: AppTypography.label.fontSize,
                       ),
                       decoration: const InputDecoration(
                         labelText: 'Backup JSON',
@@ -308,51 +319,71 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                         alignLabelWithHint: true,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            key: const Key('backup-paste'),
-                            onPressed: _busy ? null : _paste,
-                            icon: const Icon(Icons.content_paste_rounded),
-                            label: const Text('Paste'),
+                    const SizedBox(height: AppSpacing.s16),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final paste = OutlinedButton.icon(
+                          key: const Key('backup-paste'),
+                          onPressed: _busy ? null : _paste,
+                          icon: const Icon(Icons.content_paste_rounded),
+                          label: const Text(
+                            'Paste',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 2,
-                          child: FilledButton.icon(
-                            key: const Key('backup-restore'),
-                            onPressed: _busy ? null : _restore,
-                            icon: _busy
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.restore_rounded),
-                            label: Text(
-                              _busy ? 'Restoring…' : 'Restore backup',
-                            ),
+                        );
+                        final restore = FilledButton.icon(
+                          key: const Key('backup-restore'),
+                          onPressed: _busy ? null : _restore,
+                          icon: _busy
+                              ? const SizedBox(
+                                  width: AppSpacing.s16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.restore_rounded),
+                          label: Text(
+                            _busy ? 'Restoring…' : 'Restore backup',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                      ],
+                        );
+                        final stacked =
+                            constraints.maxWidth < 280 ||
+                            MediaQuery.textScalerOf(context).scale(14) > 18;
+                        if (stacked) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              paste,
+                              const SizedBox(height: AppSpacing.s8),
+                              restore,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: paste),
+                            const SizedBox(width: AppSpacing.s8),
+                            Expanded(flex: 2, child: restore),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
             ),
             if (_error != null) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.s16),
               Container(
                 key: const Key('backup-import-error'),
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.s16),
                 decoration: BoxDecoration(
                   color: colors.errorContainer,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                 ),
                 child: Text(
                   _error!,
@@ -365,16 +396,16 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               ),
             ],
             if (_success != null) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.s16),
               Container(
                 key: const Key('backup-import-success'),
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.s16),
                 decoration: BoxDecoration(
                   color: Color.alphaBlend(
                     colors.primary.withValues(alpha: 0.14),
                     colors.surfaceContainerHigh,
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                 ),
                 child: Text(
                   _success!,
