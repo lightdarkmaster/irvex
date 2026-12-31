@@ -213,7 +213,14 @@ class _RemoteButtonState extends ConsumerState<RemoteButton>
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(uiSettingsProvider);
+    final settings = ref.watch(
+      uiSettingsProvider.select(
+        (settings) => (
+          reduceMotion: settings.reduceMotion,
+          flatMode: settings.flatMode,
+        ),
+      ),
+    );
     _instant = settings.reduceMotion || settings.flatMode;
     final enabled = _enabled;
     final foreground = _foregroundColor(

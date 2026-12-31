@@ -8,20 +8,25 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
 
     private var irChannel: MethodChannel? = null
+    private var irHandler: IrMethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val handler = IrMethodChannel(applicationContext)
+        irHandler = handler
         irChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             IR_CHANNEL,
         ).also { channel ->
-            channel.setMethodCallHandler(IrMethodChannel(applicationContext))
+            channel.setMethodCallHandler(handler)
         }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         irChannel?.setMethodCallHandler(null)
         irChannel = null
+        irHandler?.dispose()
+        irHandler = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

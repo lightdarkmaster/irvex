@@ -2,8 +2,12 @@ package com.example.irvex.ir
 
 import android.content.Context
 import android.hardware.ConsumerIrManager
+import android.os.Handler
+import android.os.Looper
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 /**
  * Exposes the platform [ConsumerIrManager] over a MethodChannel.
@@ -21,6 +25,24 @@ class IrMethodChannel(context: Context) : MethodChannel.MethodCallHandler {
 
     private val consumerIr: ConsumerIrManager? =
         context.applicationContext.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    // ConsumerIrManager.transmit() blocks for the full pattern duration.
+    // A single serial worker keeps the platform/UI thread responsive while
+    // preserving strict command order and identical pattern timing.
+    private val transmitExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "irvex-ir-transmit").apply { isDaemon = true }
+    }
+
+    @Volatile
+    private var disposed = false
+
+    fun dispose() {
+        disposed = true
+        transmitExecutor.shutdownNow()
+        mainHandler.removeCallbacksAndMessages(null)
+    }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -84,9 +106,37 @@ class IrMethodChannel(context: Context) : MethodChannel.MethodCallHandler {
             return
         }
 
+        try {
+            transmitExecutor.execute {
+                if (disposed) {
+                    postError(
+                        result,
+                        "IR_UNAVAILABLE",
+                        "The IR bridge is no longer available.",
+                        null,
+                    )
+                    return@execute
+                }
+                performTransmit(frequency, pattern, result)
+            }
+        } catch (_: RejectedExecutionException) {
+            result.error(
+                "IR_UNAVAILABLE",
+                "The IR bridge is no longer available.",
+                null,
+            )
+        }
+    }
+
+    private fun performTransmit(
+        frequency: Int,
+        pattern: IntArray,
+        result: MethodChannel.Result,
+    ) {
         val ir = consumerIr
         if (ir == null || !hasIrEmitter()) {
-            result.error(
+            postError(
+                result,
                 "NO_IR_EMITTER",
                 "This phone has no IR emitter reported by Android.",
                 null,
@@ -103,7 +153,8 @@ class IrMethodChannel(context: Context) : MethodChannel.MethodCallHandler {
         }
 
         if (ranges.isNotEmpty() && ranges.none { frequency in it.minFrequency..it.maxFrequency }) {
-            result.error(
+            postError(
+                result,
                 "UNSUPPORTED_FREQUENCY",
                 "This phone's IR emitter does not support ${frequency} Hz. " +
                     "Supported ranges: ${describeRanges(ranges)}.",
@@ -117,11 +168,12 @@ class IrMethodChannel(context: Context) : MethodChannel.MethodCallHandler {
 
         try {
             ir.transmit(frequency, pattern)
-            result.success(null)
+            postSuccess(result)
         } catch (error: IllegalArgumentException) {
             // Some vendor implementations do not publish ranges and reject
             // the frequency here instead.
-            result.error(
+            postError(
+                result,
                 "UNSUPPORTED_FREQUENCY",
                 "The IR emitter rejected ${frequency} Hz: ${error.message ?: "carrier frequency not supported"}.",
                 mapOf(
@@ -130,17 +182,40 @@ class IrMethodChannel(context: Context) : MethodChannel.MethodCallHandler {
                 ),
             )
         } catch (error: SecurityException) {
-            result.error(
+            postError(
+                result,
                 "PERMISSION_DENIED",
                 "Android denied permission to transmit infrared signals.",
                 null,
             )
         } catch (error: RuntimeException) {
-            result.error(
+            postError(
+                result,
                 "TRANSMIT_FAILED",
                 "The IR emitter failed while transmitting: ${error.message ?: "unknown driver error"}.",
                 null,
             )
+        }
+    }
+
+    private fun postSuccess(result: MethodChannel.Result) {
+        mainHandler.post {
+            if (!disposed) {
+                runCatching { result.success(null) }
+            }
+        }
+    }
+
+    private fun postError(
+        result: MethodChannel.Result,
+        code: String,
+        message: String,
+        details: Any?,
+    ) {
+        mainHandler.post {
+            if (!disposed) {
+                runCatching { result.error(code, message, details) }
+            }
         }
     }
 

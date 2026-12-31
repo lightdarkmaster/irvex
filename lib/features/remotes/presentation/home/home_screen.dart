@@ -18,6 +18,7 @@ import '../../application/code_catalog_providers.dart';
 import '../../application/saved_remotes_controller.dart';
 import '../../application/setup_controller.dart';
 import '../../domain/code_catalog.dart';
+import '../../domain/device_category.dart';
 import '../../domain/room_presets.dart';
 import '../../domain/saved_remote.dart';
 import '../custom/custom_remote_screens.dart';
@@ -36,6 +37,30 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Decode the small bundled 3D category icons after the first frame so
+    // opening a remote or scrolling Home does not hitch on image decode.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      for (final category in DeviceCategory.values) {
+        precacheImage(
+          AssetImage(AppIcons3d.forCategory(category)),
+          context,
+          onError: (_, _) {},
+        );
+      }
+      precacheImage(
+        const AssetImage(AppIcons3d.emptyRemote),
+        context,
+        onError: (_, _) {},
+      );
+    });
+  }
 
   @override
   void dispose() {

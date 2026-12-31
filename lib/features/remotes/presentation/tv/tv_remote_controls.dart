@@ -438,7 +438,14 @@ class _MetallicDpadState extends ConsumerState<MetallicDpad>
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(uiSettingsProvider);
+    final settings = ref.watch(
+      uiSettingsProvider.select(
+        (settings) => (
+          reduceMotion: settings.reduceMotion,
+          flatMode: settings.flatMode,
+        ),
+      ),
+    );
     _instant = settings.reduceMotion || settings.flatMode;
     final size = widget.size;
     final center = size / 2;
@@ -1135,7 +1142,14 @@ class _RockerSwitchState extends ConsumerState<RockerSwitch>
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(uiSettingsProvider);
+    final settings = ref.watch(
+      uiSettingsProvider.select(
+        (settings) => (
+          reduceMotion: settings.reduceMotion,
+          flatMode: settings.flatMode,
+        ),
+      ),
+    );
     _instant = settings.reduceMotion || settings.flatMode;
     final upSpec = TvRemoteTemplate.specFor(widget.upActionId);
     final downSpec = TvRemoteTemplate.specFor(widget.downActionId);

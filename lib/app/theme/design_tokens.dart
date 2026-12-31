@@ -136,6 +136,10 @@ abstract final class AppSizes {
   static const double iconContainerMd = 56;
   static const double iconContainerLg = 72;
   static const double iconGlyphRatio = 0.58;
+
+  /// Largest delivered 3D icon bitmap edge in pixels (all bundled WebPs are
+  /// at most this size). Smaller display sizes decode to `size * DPR` instead.
+  static const int iconAssetMaxPx = 192;
 }
 
 /// One font family, four sizes. Weight and colour carry the remaining

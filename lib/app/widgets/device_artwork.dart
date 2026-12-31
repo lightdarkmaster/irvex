@@ -22,6 +22,8 @@ class DeviceArtwork extends StatelessWidget {
   Widget build(BuildContext context) {
     final tint = AppColors.categoryTint(category);
     final glowSize = size * 1.35;
+    final targetPx = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    final cacheWidth = targetPx < AppSizes.iconAssetMaxPx ? targetPx : null;
     return SizedBox(
       width: size,
       height: size,
@@ -49,6 +51,7 @@ class DeviceArtwork extends StatelessWidget {
             AppIcons3d.forCategory(category),
             width: size,
             height: size,
+            cacheWidth: cacheWidth,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
             gaplessPlayback: true,
@@ -72,6 +75,8 @@ class EmptyRemoteArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glow = size * 1.5;
+    final targetPx = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    final cacheWidth = targetPx < AppSizes.iconAssetMaxPx ? targetPx : null;
     return SizedBox(
       width: size,
       height: size,
@@ -98,6 +103,7 @@ class EmptyRemoteArtwork extends StatelessWidget {
             AppIcons3d.emptyRemote,
             width: size,
             height: size,
+            cacheWidth: cacheWidth,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
             gaplessPlayback: true,

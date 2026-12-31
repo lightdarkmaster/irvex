@@ -56,7 +56,7 @@ class TvRemoteScreen extends ConsumerStatefulWidget {
 }
 
 class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   bool _isSending = false;
   String? _sendingActionId;
   String? _sendError;
@@ -71,6 +71,7 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final settings = ref.read(uiSettingsProvider);
     _tilt = TiltMotion(enabled: settings.motionEnabled);
     _led = AnimationController(
@@ -97,10 +98,22 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _entrance.dispose();
     _led.dispose();
     _tilt.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!mounted) {
+      return;
+    }
+    final active = state == AppLifecycleState.resumed;
+    _tilt.setEnabled(
+      active && ref.read(uiSettingsProvider).motionEnabled,
+    );
   }
 
   SavedRemote? _resolveSaved({required bool watch}) {

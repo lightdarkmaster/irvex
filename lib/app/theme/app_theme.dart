@@ -8,9 +8,9 @@ abstract final class AppTheme {
   /// Backwards-compatible alias for the single main accent.
   static const Color seedColor = AppColors.accent;
 
-  static ThemeData get light => _build(_lightScheme, Brightness.light);
+  static final ThemeData light = _build(_lightScheme, Brightness.light);
 
-  static ThemeData get dark => _build(_darkScheme, Brightness.dark);
+  static final ThemeData dark = _build(_darkScheme, Brightness.dark);
 
   static final ColorScheme _darkScheme =
       const ColorScheme.dark(

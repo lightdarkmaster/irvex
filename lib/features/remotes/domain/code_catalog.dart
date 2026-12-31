@@ -37,17 +37,49 @@ class CodeCatalog {
   final List<CodeSet> codeSets;
   final Map<DeviceCategory, List<String>> _popularBrandNames;
 
-  /// Brands that have at least one code set in [category], sorted A–Z.
-  List<String> brandsFor(DeviceCategory category) {
-    final brands = <String>{};
+  late final Map<DeviceCategory, List<String>> _brandsByCategory = _indexBrands();
+  late final Map<(DeviceCategory, String), List<CodeSet>> _codeSetsByBrand =
+      _indexCodeSetsByBrand();
+  late final Map<String, CodeSet> _codeSetsById = <String, CodeSet>{
+    for (final codeSet in codeSets) codeSet.id: codeSet,
+  };
+  late final Map<DeviceCategory, int> _countsByCategory = <DeviceCategory, int>{
+    for (final category in DeviceCategory.values)
+      category: codeSets.where((set) => set.category == category).length,
+  };
+
+  Map<DeviceCategory, List<String>> _indexBrands() {
+    final brands = <DeviceCategory, Set<String>>{
+      for (final category in DeviceCategory.values) category: <String>{},
+    };
     for (final codeSet in codeSets) {
-      if (codeSet.category == category) {
-        brands.add(codeSet.brand);
-      }
+      brands[codeSet.category]!.add(codeSet.brand);
     }
-    return brands.toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return <DeviceCategory, List<String>>{
+      for (final entry in brands.entries)
+        entry.key: List<String>.unmodifiable(
+          entry.value.toList()
+            ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())),
+        ),
+    };
   }
+
+  Map<(DeviceCategory, String), List<CodeSet>> _indexCodeSetsByBrand() {
+    final grouped = <(DeviceCategory, String), List<CodeSet>>{};
+    for (final codeSet in codeSets) {
+      grouped
+          .putIfAbsent((codeSet.category, codeSet.brand), () => <CodeSet>[])
+          .add(codeSet);
+    }
+    return <(DeviceCategory, String), List<CodeSet>>{
+      for (final entry in grouped.entries)
+        entry.key: List<CodeSet>.unmodifiable(entry.value),
+    };
+  }
+
+  /// Brands that have at least one code set in [category], sorted A–Z.
+  List<String> brandsFor(DeviceCategory category) =>
+      _brandsByCategory[category] ?? const <String>[];
 
   /// Popular brands for [category], filtered to brands that have codes.
   List<String> popularBrandsFor(DeviceCategory category) {
@@ -59,25 +91,14 @@ class CodeCatalog {
   }
 
   /// Code sets for a brand inside [category], in database order.
-  List<CodeSet> codeSetsFor(DeviceCategory category, String brand) {
-    return <CodeSet>[
-      for (final codeSet in codeSets)
-        if (codeSet.category == category && codeSet.brand == brand) codeSet,
-    ];
-  }
+  List<CodeSet> codeSetsFor(DeviceCategory category, String brand) =>
+      _codeSetsByBrand[(category, brand)] ?? const <CodeSet>[];
 
-  CodeSet? codeSetById(String id) {
-    for (final codeSet in codeSets) {
-      if (codeSet.id == id) {
-        return codeSet;
-      }
-    }
-    return null;
-  }
+  CodeSet? codeSetById(String id) => _codeSetsById[id];
 
   bool hasCodesFor(DeviceCategory category) =>
-      codeSets.any((codeSet) => codeSet.category == category);
+      (_countsByCategory[category] ?? 0) > 0;
 
   int codeSetCountFor(DeviceCategory category) =>
-      codeSets.where((codeSet) => codeSet.category == category).length;
+      _countsByCategory[category] ?? 0;
 }

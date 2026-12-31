@@ -14,13 +14,15 @@ class AppBackdrop extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(uiSettingsProvider);
+    final flatMode = ref.watch(
+      uiSettingsProvider.select((settings) => settings.flatMode),
+    );
     final brightness = Theme.of(context).brightness;
     return RepaintBoundary(
       child: CustomPaint(
         painter: _AppBackdropPainter(
           brightness: brightness,
-          flatMode: settings.flatMode,
+          flatMode: flatMode,
         ),
         child: const SizedBox.expand(),
       ),

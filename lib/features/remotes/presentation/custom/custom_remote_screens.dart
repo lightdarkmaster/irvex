@@ -243,7 +243,9 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
-    final settings = ref.watch(uiSettingsProvider);
+    final flatMode = ref.watch(
+      uiSettingsProvider.select((settings) => settings.flatMode),
+    );
     final currentSaved = _resolveSaved(watch: true);
     final displayName = currentSaved?.name ?? _draft.name;
     final canSend =
@@ -251,7 +253,7 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final topInset = MediaQuery.paddingOf(context).top + kToolbarHeight + 8;
     final accent = DeviceCategory.custom.accent;
-    final glassFill = settings.flatMode
+    final glassFill = flatMode
         ? AppColors.flatGlassFill(theme.brightness)
         : AppColors.glassFill(theme.brightness);
 
@@ -274,7 +276,7 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
           ),
         ),
         flexibleSpace: ClipRect(
-          child: settings.flatMode
+          child: flatMode
               ? Container(color: glassFill)
               : BackdropFilter(
                   filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
@@ -319,7 +321,7 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
               painter: AmbientBackdropPainter(
                 accentColor: accent,
                 dark: dark,
-                flatMode: settings.flatMode,
+                flatMode: flatMode,
               ),
             ),
           ),

@@ -32,12 +32,14 @@ class GlassPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(uiSettingsProvider);
+    final flatMode = ref.watch(
+      uiSettingsProvider.select((settings) => settings.flatMode),
+    );
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final radius = BorderRadius.circular(borderRadius);
 
-    if (settings.flatMode) {
+    if (flatMode) {
       return Container(
         padding: padding,
         decoration: BoxDecoration(
@@ -117,7 +119,9 @@ class GlassSheetFrame extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(uiSettingsProvider);
+    final flatMode = ref.watch(
+      uiSettingsProvider.select((settings) => settings.flatMode),
+    );
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final radius = BorderRadius.vertical(
@@ -148,7 +152,7 @@ class GlassSheetFrame extends ConsumerWidget {
           ],
         ),
         border: Border.all(
-          color: settings.flatMode
+          color: flatMode
               ? theme.colorScheme.outlineVariant
               : AppColors.glassBorder(theme.brightness),
           width: 0.9,
@@ -177,7 +181,7 @@ class GlassSheetFrame extends ConsumerWidget {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: panel,
     );
-    if (settings.flatMode) {
+    if (flatMode) {
       return constrained;
     }
 

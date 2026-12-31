@@ -208,7 +208,14 @@ class _GenericFixedRemoteScreenState
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(uiSettingsProvider);
+    final settings = ref.watch(
+      uiSettingsProvider.select(
+        (settings) => (
+          flatMode: settings.flatMode,
+          motionEnabled: settings.motionEnabled,
+        ),
+      ),
+    );
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;

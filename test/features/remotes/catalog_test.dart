@@ -51,6 +51,40 @@ void main() {
     },
   );
 
+  test(
+    'background-isolate parsing produces identical catalog and IR patterns',
+    () async {
+      final sync = await const AssetSampleCodeCatalogRepository(
+        null,
+        false,
+      ).load();
+      final offloaded = await const AssetSampleCodeCatalogRepository(
+        null,
+        true,
+      ).load();
+
+      expect(offloaded.codeSets.length, sync.codeSets.length);
+      for (var index = 0; index < sync.codeSets.length; index++) {
+        final expected = sync.codeSets[index];
+        final actual = offloaded.codeSets[index];
+        expect(actual.id, expected.id);
+        expect(actual.category, expected.category);
+        expect(actual.brand, expected.brand);
+        expect(actual.model, expected.model);
+        expect(actual.acProfile, expected.acProfile);
+        expect(actual.actions.keys, expected.actions.keys);
+        for (final actionId in expected.actions.keys) {
+          final expectedSignal = expected.actions[actionId]!;
+          final actualSignal = actual.actions[actionId]!;
+          expect(actualSignal.carrierFrequencyHz, expectedSignal.carrierFrequencyHz);
+          expect(actualSignal.protocol, expectedSignal.protocol);
+          expect(actualSignal.pattern, expectedSignal.pattern);
+        }
+      }
+      expect(offloaded.brandsFor(DeviceCategory.tv), sync.brandsFor(DeviceCategory.tv));
+    },
+  );
+
   test('TV brands are derived from code sets and sorted A–Z', () {
     expect(catalog.brandsFor(DeviceCategory.tv), <String>[
       'Hisense',

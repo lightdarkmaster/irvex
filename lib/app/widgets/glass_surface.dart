@@ -33,13 +33,15 @@ class GlassSurface extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(uiSettingsProvider);
+    final flatMode = ref.watch(
+      uiSettingsProvider.select((settings) => settings.flatMode),
+    );
     final theme = Theme.of(context);
     final brightness = theme.brightness;
     final dark = brightness == Brightness.dark;
     final radiusValue = borderRadius ?? BorderRadius.circular(radius);
 
-    if (settings.flatMode) {
+    if (flatMode) {
       final flatColor = tint == null
           ? AppColors.flatGlassFill(brightness)
           : Color.alphaBlend(
@@ -115,11 +117,13 @@ class GlassBarFill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(uiSettingsProvider);
+    final flatMode = ref.watch(
+      uiSettingsProvider.select((settings) => settings.flatMode),
+    );
     final theme = Theme.of(context);
     final brightness = theme.brightness;
 
-    if (settings.flatMode) {
+    if (flatMode) {
       return DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.flatGlassFill(brightness),

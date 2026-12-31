@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:isolate';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 
 import '../../../core/ir/ac/ac_profile.dart';
@@ -20,11 +22,20 @@ abstract interface class CodeCatalogRepository {
 /// The asset files are copied verbatim from a pinned Flipper-IRDB commit; see
 /// `assets/irdb/sample_catalog.json` for provenance and licence metadata.
 class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
-  const AssetSampleCodeCatalogRepository([this._bundle]);
+  const AssetSampleCodeCatalogRepository([
+    this._bundle,
+    bool? offloadParsing,
+  ]) : _offloadParsing = offloadParsing;
 
   static const String manifestAsset = 'assets/irdb/sample_catalog.json';
 
   final AssetBundle? _bundle;
+
+  /// Optional override for tests; production offloads parsing outside debug
+  /// builds so startup does not block the UI thread.
+  final bool? _offloadParsing;
+
+  bool get _shouldOffload => _offloadParsing ?? !kDebugMode;
 
   AssetBundle get _assets => _bundle ?? rootBundle;
 
@@ -81,10 +92,11 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
     if (rawCodeSets is! List) {
       throw const FormatException('IR catalog manifest has no codeSets list.');
     }
-    final codeSets = await Future.wait<CodeSet>([
+    final entries = <Map<String, dynamic>>[
       for (final rawCodeSet in rawCodeSets)
-        _loadCodeSet(_asMap(rawCodeSet, 'codeSets[]')),
-    ]);
+        _asMap(rawCodeSet, 'codeSets[]'),
+    ];
+    final codeSets = await _loadCodeSets(entries);
 
     return CodeCatalog(
       database: database,
@@ -93,7 +105,68 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
     );
   }
 
+  Future<List<CodeSet>> _loadCodeSets(
+    List<Map<String, dynamic>> entries,
+  ) async {
+    if (!_shouldOffload) {
+      return Future.wait<CodeSet>([
+        for (final entry in entries) _loadCodeSet(entry),
+      ]);
+    }
+
+    // Load all bundled source files asynchronously on the UI isolate, then do
+    // the CPU-heavy UTF-8/Flipper parsing once in a background isolate.
+    final assetPaths = <String>{
+      for (final entry in entries)
+        if (entry['acProfile'] == null) _assetForEntry(entry),
+    };
+    final sources = <String, String>{};
+    await Future.wait<void>([
+      for (final asset in assetPaths)
+        _loadText(asset).then((source) => sources[asset] = source),
+    ]);
+    final payload = <Map<String, Object?>>[
+      for (final entry in entries)
+        <String, Object?>{
+          'entry': entry,
+          'source': entry['acProfile'] == null
+              ? sources[_assetForEntry(entry)]
+              : null,
+        },
+    ];
+    return Isolate.run(
+      () => AssetSampleCodeCatalogRepository._parseCodeSetBatch(payload),
+    );
+  }
+
+  static String _assetForEntry(Map<String, dynamic> entry) {
+    final id = _asString(entry['id'], 'codeSet.id');
+    return _asString(entry['asset'], '$id.asset');
+  }
+
+  static List<CodeSet> _parseCodeSetBatch(List<Map<String, Object?>> payload) {
+    return <CodeSet>[
+      for (final item in payload)
+        _parseCodeSet(
+          Map<String, dynamic>.from(item['entry']! as Map),
+          item['source'] as String?,
+        ),
+    ];
+  }
+
   Future<CodeSet> _loadCodeSet(Map<String, dynamic> entry) async {
+    if (entry['acProfile'] != null) {
+      return _parseCodeSet(entry, null);
+    }
+    final asset = _assetForEntry(entry);
+    final source = await _loadText(asset);
+    return _parseCodeSet(entry, source);
+  }
+
+  static CodeSet _parseCodeSet(
+    Map<String, dynamic> entry,
+    String? source,
+  ) {
     final id = _asString(entry['id'], 'codeSet.id');
     final categoryId = _asString(entry['categoryId'], '$id.categoryId');
     final category = DeviceCategory.tryFromId(categoryId);
@@ -132,8 +205,9 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
     }
 
     final asset = _asString(entry['asset'], '$id.asset');
-
-    final source = await _loadText(asset);
+    if (source == null) {
+      throw FormatException('Missing source text for "$asset".');
+    }
     final FlipperIrFile parsed;
     try {
       parsed = FlipperIrImporter.parse(source);
