@@ -42,7 +42,7 @@ native Kotlin bridge.
 | Concern | How IRVEX handles it |
 | --- | --- |
 | Sending IR | Pure-Dart encoders produce exact microsecond mark/space patterns; a Kotlin `MethodChannel` hands them to `ConsumerIrManager.transmit` at the protocol's carrier frequency. |
-| Device codes | 62 offline code sets: 60 verbatim Flipper-IRDB `.ir` files plus 2 full-state Midea-compatible AC profiles. No generated or invented device codes. |
+| Device codes | 1,456 offline code sets across 730 brands: Flipper-IRDB `.ir` files, probonopd/irdb CSV-derived code sets, plus 2 full-state Midea-compatible AC profiles. Existing 62 code sets are preserved; imported codes are marked untested until confirmed on a real device. No invented codes. |
 | Setup | Guided Category → Brand → Test → Remote → Save flow that verifies real buttons against your hardware before saving. |
 | Persistence | SQLite stores saved remotes, rooms, favorites, custom buttons, button layouts and macros on device. |
 | Extensibility | Build custom remotes from Pronto Hex, captured raw timings or pasted Flipper `.ir` text; automate sequences with macros; move data with JSON backup. |
@@ -138,34 +138,51 @@ across all screens. Host checks pass (`flutter analyze`: zero issues;
 | IR engine | Pure Dart, zero platform dependencies | Protocol encoders, Flipper `.ir` / Pronto Hex importers, Midea AC state encoder, validated `IrSignal`. |
 | Sensors & motion | **sensors_plus ^7.1.1** | Device tilt for remote reflections; gracefully skipped when unavailable. |
 | Graphics & assets | **flutter_svg ^2.6.0**, GLSL fragment shader, `BackdropFilter` | `shaders/remote_body.frag`, 3D WebP artwork, Lucide SVG glyphs, bundled TTF fonts. |
-| Code data | Flipper-IRDB (CC0 1.0), Midea 48-bit profile | 60 pinned `.ir` files + 2 full-state AC profiles, resolved from a JSON manifest at load time. |
+| Code data | Flipper-IRDB (CC0 1.0), probonopd/irdb (irdb licence), Midea 48-bit profile | Pinned open-database files + JSON manifest; startup reads a brand index and parses each brand's code files on demand. |
 | Quality | **flutter_test**, **flutter_lints ^6.0.0** | 188 host tests including exact timing vectors, SQLite round-trips, widget flows, overflow and pattern-stability checks. |
 
 ---
 
 ## Bundled device catalog
 
-All 60 `.ir` files are copied verbatim from
-[Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) at pinned commit
-`677dcea60a8bcfb4071062bbb6bf518768505628` (CC0 1.0 Universal). Each manifest
-entry records its source path and URL; `tool/build_sample_catalog.py` and
-`tool/build_extra_catalog.py` can regenerate the curated catalog and AC profiles.
+The catalog combines two pinned open IR databases:
+
+- [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) at commit
+  `677dcea60a8bcfb4071062bbb6bf518768505628` (CC0 1.0 Universal): original
+  60 curated remotes plus 1,203 additional `.ir` files copied verbatim.
+- [probonopd/irdb](https://github.com/probonopd/irdb) at commit
+  `3d8325f2e32d3a392220c02ebc1ada29fb03b3e6` (irdb licence; notice and
+  obligations in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)): 191 code
+  sets converted only for protocols with an exact documented field mapping.
+
+`tool/import_open_irdb.py` is the repeatable importer. It validates every
+entry against the Dart importer rules, maps button names onto logical actions,
+canonicalises brand aliases, drops duplicates and invalid files, sorts code
+sets most-complete-first per brand, marks imports `untested`, and regenerates
+[`docs/brand-coverage.md`](docs/brand-coverage.md). Run it from the repo root
+with `python tool/import_open_irdb.py` (or pass local `--flipper-dir` /
+`--irdb-dir` checkouts). Pre-existing code sets are preserved unchanged.
 
 | Category | Code sets | Brands |
-| --- | ---: | --- |
-| TV | 22 | Hisense, Insignia, LG, Panasonic, Philips, Samsung, Sharp, Sony, TCL, Toshiba, Vizio |
-| Light / LED | 8 | AIRUEEK Sonic LED Lamp, AuraLED, EAMBRITE, Generic, Lethe, Sylvania, Tween lights, Tzumi |
-| Fan | 6 | Atomberg, Bionaire, Bush, Dyson, Honeywell, Lasko |
-| Set-top Box | 6 | Arcadyan, Eurolan, Formuler, Lenson, Thomson, Tilview |
-| Projector | 6 | BenQ, Epson, NEC, Sony, ViewSonic, Vivitek |
-| Speaker / Soundbar | 6 | Creative, Harman Kardon, JBL, LG, Samsung, Vizio |
-| DVD | 6 | LG, Magnavox, Oppo, Panasonic, Sony, Toshiba |
-| Air Conditioner | 2 profiles | Midea, Generic (Midea-compatible) |
+| --- | ---: | ---: |
+| TV | 373 | 130 |
+| Air Conditioner | 149 | 94 |
+| Light / LED | 138 | 113 |
+| Fan | 143 | 81 |
+| Set-top Box | 93 | 71 |
+| Projector | 129 | 66 |
+| Speaker / Soundbar | 321 | 128 |
+| DVD | 110 | 47 |
+| **Total** | **1,456** | **730** |
 
-The two AC profiles are protocol encoders rather than Flipper `.ir` files. The
-catalog is curated, not the entire Flipper-IRDB; see
-[`docs/phase-4-6.md`](docs/phase-4-6.md) for provenance and
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licences.
+The startup index exposes brand names and code-set counts immediately; a
+brand's `.ir` files are parsed only when that brand is opened or a saved remote
+/ macro needs its code set. Full per-brand tables and the list of requested
+brands with no usable codes are in
+[`docs/brand-coverage.md`](docs/brand-coverage.md). The two Midea AC profiles
+are protocol encoders rather than Flipper `.ir` files. Missing brands can be
+imported by the user from Flipper `.ir` or Pronto Hex / raw timings in the
+custom remote builder; user-supplied codes stay untested until confirmed.
 
 ---
 
@@ -216,7 +233,7 @@ Timing tables, field layouts and protocol references are in
              ┌──────────────────────┼───────────────────────────┐
              ▼                      ▼                           ▼
    Code catalog (assets)   SQLite repositories          Controllers & runners
-   60 Flipper .ir files    remotes · macros             setup · macros · backup
+   On-demand IR catalog   remotes · macros             setup · macros · backup
    2 AC profiles                                                │
              └──────────────────────┬───────────────────────────┘
                                     ▼
@@ -288,7 +305,7 @@ lib/
     macros/                                  Macro model, repository, runner, UI
     backup/                                  Versioned JSON backup service + UI
 assets/
-  irdb/                                      sample_catalog.json, 60 .ir files, CC0 licence
+  assets/irdb/                               sample_catalog.json, catalog assets, licences
   fonts/                                     Plus Jakarta Sans TTFs + OFL licence
   icons/3d/                                  Fluent Emoji 3D WebP + MIT licence
   icons/lucide/                              Lucide SVGs + ISC licence
@@ -408,9 +425,10 @@ Defined in `lib/app/theme/design_tokens.dart` and documented with previews in
 
 ## Performance and reliability
 
-- **Off-main-thread catalog parsing:** in release/profile builds the 60 `.ir`
-  sources are loaded asynchronously and parsed once in a background isolate
-  (`Isolate.run`) so startup does not block the UI thread.
+- **On-demand catalog parsing:** the startup manifest index exposes brands and
+  counts without parsing imported `.ir` sources; a brand's code sets are parsed
+  only when selected (and off-main-thread in release/profile builds via
+  `Isolate.run`) so startup stays fast.
 - **Serial native transmit worker:** `ConsumerIrManager.transmit` blocks for the
   full pattern duration. A single dedicated Kotlin thread keeps the UI
   responsive while preserving strict command order and timing.
@@ -483,7 +501,7 @@ The following still needs to be run on a physical phone with an IR emitter:
   brand/model was not supplied. Other AC brands need their own profiles. AC
   state is not persisted between openings, and AC steps are unavailable in
   macros because each command sends full state.
-- **Curated catalog only.** Flipper protocols outside the supported encoder
+- **Open databases, supported protocols only.** Flipper protocols outside the supported encoder
   list (for example RCA, NEC42, Pioneer) are not imported, and there is no
   universal-code search. Custom remotes accept pasted text rather than external
   file picking.
@@ -522,6 +540,8 @@ Bundled third-party material retains its own licence, summarized in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md):
 
 - **Flipper-IRDB** code sets — CC0 1.0 Universal
+- **probonopd/irdb** derived code sets — irdb custom licence (notice, prior issue
+  notification and copy-availability terms in `THIRD_PARTY_NOTICES.md`)
 - **Plus Jakarta Sans** — SIL Open Font License 1.1
 - **Microsoft Fluent Emoji 3D** — MIT
 - **Lucide** — ISC

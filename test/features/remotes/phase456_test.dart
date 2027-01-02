@@ -168,7 +168,17 @@ void main() {
     }
 
     expect(screenFor(DeviceCategory.tv), isA<TvRemoteScreen>());
-    expect(screenFor(DeviceCategory.airConditioner), isA<AcRemoteScreen>());
+    expect(
+      screenFor(DeviceCategory.airConditioner, id: 'ac-midea-48bit'),
+      isA<AcRemoteScreen>(),
+    );
+    final fixedAc = catalog.codeSets.firstWhere(
+      (set) => set.category == DeviceCategory.airConditioner && !set.isAc,
+    );
+    expect(
+      buildRemoteScreenFor(codeSet: fixedAc),
+      isA<FixedAirConditionerRemoteScreen>(),
+    );
     expect(screenFor(DeviceCategory.light), isA<LightRemoteScreen>());
     expect(screenFor(DeviceCategory.fan), isA<FanRemoteScreen>());
     expect(screenFor(DeviceCategory.setTopBox), isA<SetTopBoxRemoteScreen>());
@@ -198,7 +208,7 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const Key('brand-tile-Midea')));
       expect(find.text('Test Power'), findsOneWidget);
-      expect(find.text('Code set 1 of 1'), findsOneWidget);
+      expect(find.textContaining('Code set 1 of '), findsOneWidget);
 
       // Power test sends a full off -> on state frame.
       await _tapVisible(tester, find.byKey(const Key('test-send-button')));

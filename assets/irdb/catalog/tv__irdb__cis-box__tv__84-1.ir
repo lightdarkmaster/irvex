@@ -1,0 +1,33 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/CIS BOX/TV/84,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: CURSOR RIGHT
+type: parsed
+protocol: SIRC15
+address: 54 00 00 00
+command: 33 00 00 00
+#
+name: CURSOR LEFT
+type: parsed
+protocol: SIRC15
+address: 54 00 00 00
+command: 34 00 00 00
+#
+name: CURSOR UP
+type: parsed
+protocol: SIRC15
+address: 54 00 00 00
+command: 35 00 00 00
+#
+name: CURSOR DOWN
+type: parsed
+protocol: SIRC15
+address: 54 00 00 00
+command: 36 00 00 00
+#

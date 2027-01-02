@@ -1,0 +1,261 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/Pioneer/DVD Player/163,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: STOP
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 98 00 00 00
+#
+name: 0
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: 2
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: 3
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: 4
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: 5
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: 6
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: 7
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: 8
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: 9
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: +10
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: ANGLE
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: AUDIO
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: CLEAR
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: CONDITION MEMORY
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: DISPLAY
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: DOWN
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: ENTER
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: LAST MEMORY
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: LEFT
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: MENU
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: OPEN/CLOSE
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: POWER
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: PROGRAM
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: RANDOM
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: REPEAT
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: REPEAT A-B
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: RETURN
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: RIGHT
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: SEARCH MODE
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: SET UP
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: SLOW MOTION -
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: SLOW MOTION +
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: SUB TITLE
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: TOP MENU
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: UP
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 99 00 00 00
+#
+name: FORWARD
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 9A 00 00 00
+#
+name: REVERSE
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 9B 00 00 00
+#
+name: NEXT
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 9C 00 00 00
+#
+name: PREVIOUS
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 9D 00 00 00
+#
+name: PLAY
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 9E 00 00 00
+#
+name: PAUSE
+type: parsed
+protocol: NEC
+address: A3 00 00 00
+command: 9F 00 00 00
+#

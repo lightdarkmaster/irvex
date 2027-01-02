@@ -1,0 +1,93 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/TRIAX/Unknown_DVB/10,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: KEY_0
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 00 00 00 00
+#
+name: KEY_1
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 01 00 00 00
+#
+name: KEY_2
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 02 00 00 00
+#
+name: KEY_3
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 03 00 00 00
+#
+name: KEY_4
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 04 00 00 00
+#
+name: KEY_5
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 05 00 00 00
+#
+name: KEY_6
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 06 00 00 00
+#
+name: KEY_7
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 07 00 00 00
+#
+name: KEY_8
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 08 00 00 00
+#
+name: KEY_9
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 09 00 00 00
+#
+name: KEY_POWER
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 0C 00 00 00
+#
+name: KEY_HELP
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 0F 00 00 00
+#
+name: TV/Sat
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 28 00 00 00
+#
+name: KEY_KPPLUS
+type: parsed
+protocol: RC5
+address: 0A 00 00 00
+command: 2F 00 00 00
+#

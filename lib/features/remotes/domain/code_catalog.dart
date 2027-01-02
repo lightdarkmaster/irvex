@@ -1,6 +1,27 @@
 import 'code_set.dart';
 import 'device_category.dart';
 
+/// Provenance for one bundled source database.
+class CodeDatabaseSource {
+  const CodeDatabaseSource({
+    required this.name,
+    required this.repository,
+    required this.commit,
+    required this.license,
+    required this.licenseNotice,
+    this.licenseFile,
+    this.attribution,
+  });
+
+  final String name;
+  final String repository;
+  final String commit;
+  final String license;
+  final String licenseNotice;
+  final String? licenseFile;
+  final String? attribution;
+}
+
 /// Provenance for the bundled IR code database.
 class CodeDatabaseInfo {
   const CodeDatabaseInfo({
@@ -9,6 +30,7 @@ class CodeDatabaseInfo {
     required this.commit,
     required this.license,
     required this.licenseNotice,
+    this.sources = const <CodeDatabaseSource>[],
   });
 
   final String name;
@@ -16,6 +38,9 @@ class CodeDatabaseInfo {
   final String commit;
   final String license;
   final String licenseNotice;
+
+  /// All bundled databases when the catalog combines more than one source.
+  final List<CodeDatabaseSource> sources;
 }
 
 /// The local, offline code database available to the app.
@@ -37,7 +62,8 @@ class CodeCatalog {
   final List<CodeSet> codeSets;
   final Map<DeviceCategory, List<String>> _popularBrandNames;
 
-  late final Map<DeviceCategory, List<String>> _brandsByCategory = _indexBrands();
+  late final Map<DeviceCategory, List<String>> _brandsByCategory =
+      _indexBrands();
   late final Map<(DeviceCategory, String), List<CodeSet>> _codeSetsByBrand =
       _indexCodeSetsByBrand();
   late final Map<String, CodeSet> _codeSetsById = <String, CodeSet>{
@@ -94,6 +120,18 @@ class CodeCatalog {
   List<CodeSet> codeSetsFor(DeviceCategory category, String brand) =>
       _codeSetsByBrand[(category, brand)] ?? const <CodeSet>[];
 
+  /// Code sets for a brand whose source files have already been parsed.
+  ///
+  /// In an index-only catalog (used on startup) imported code sets are
+  /// metadata stubs; this helper tells callers whether on-demand loading is
+  /// still needed.
+  List<CodeSet> loadedCodeSetsFor(DeviceCategory category, String brand) {
+    return <CodeSet>[
+      for (final codeSet in codeSetsFor(category, brand))
+        if (!codeSet.isMetadataOnly) codeSet,
+    ];
+  }
+
   CodeSet? codeSetById(String id) => _codeSetsById[id];
 
   bool hasCodesFor(DeviceCategory category) =>
@@ -101,4 +139,22 @@ class CodeCatalog {
 
   int codeSetCountFor(DeviceCategory category) =>
       _countsByCategory[category] ?? 0;
+
+  /// Returns a catalog where [loaded] entries replace their metadata stubs and
+  /// any new entries are appended, preserving the existing catalog order.
+  CodeCatalog withLoadedCodeSets(Iterable<CodeSet> loaded) {
+    final byId = <String, CodeSet>{for (final set in loaded) set.id: set};
+    if (byId.isEmpty) {
+      return this;
+    }
+    final merged = <CodeSet>[
+      for (final codeSet in codeSets) byId.remove(codeSet.id) ?? codeSet,
+      ...byId.values,
+    ];
+    return CodeCatalog(
+      database: database,
+      codeSets: merged,
+      popularBrandNames: _popularBrandNames,
+    );
+  }
 }

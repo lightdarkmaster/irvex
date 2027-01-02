@@ -24,13 +24,21 @@ Widget buildRemoteScreenFor({
       offerSave: offerSave,
       heroTag: heroTag,
     ),
-    DeviceCategory.airConditioner => AcRemoteScreen(
-      codeSet: codeSet,
-      savedRemote: savedRemote,
-      offerSave: offerSave,
-      heroTag: heroTag,
-      initialAcState: initialAcState,
-    ),
+    DeviceCategory.airConditioner =>
+      codeSet.isAc
+          ? AcRemoteScreen(
+              codeSet: codeSet,
+              savedRemote: savedRemote,
+              offerSave: offerSave,
+              heroTag: heroTag,
+              initialAcState: initialAcState,
+            )
+          : FixedAirConditionerRemoteScreen(
+              codeSet: codeSet,
+              savedRemote: savedRemote,
+              offerSave: offerSave,
+              heroTag: heroTag,
+            ),
     DeviceCategory.light => LightRemoteScreen(
       codeSet: codeSet,
       savedRemote: savedRemote,

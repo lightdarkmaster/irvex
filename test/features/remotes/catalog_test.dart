@@ -5,19 +5,31 @@ import 'package:irvex/core/ir/ir_signal.dart';
 import 'package:irvex/features/remotes/data/asset_code_catalog_repository.dart';
 import 'package:irvex/features/remotes/data/saved_remotes_repository.dart';
 import 'package:irvex/features/remotes/domain/code_catalog.dart';
+import 'package:irvex/features/remotes/domain/code_set.dart';
 import 'package:irvex/features/remotes/domain/device_category.dart';
 import 'package:irvex/features/remotes/domain/remote_template.dart';
 import 'package:irvex/features/remotes/domain/tv_remote_template.dart';
 
 const Map<DeviceCategory, int> _expectedCodeSetCounts = <DeviceCategory, int>{
-  DeviceCategory.tv: 22,
-  DeviceCategory.airConditioner: 2,
-  DeviceCategory.light: 8,
-  DeviceCategory.fan: 6,
-  DeviceCategory.setTopBox: 6,
-  DeviceCategory.projector: 6,
-  DeviceCategory.speaker: 6,
-  DeviceCategory.dvd: 6,
+  DeviceCategory.tv: 373,
+  DeviceCategory.airConditioner: 149,
+  DeviceCategory.light: 138,
+  DeviceCategory.fan: 143,
+  DeviceCategory.setTopBox: 93,
+  DeviceCategory.projector: 129,
+  DeviceCategory.speaker: 321,
+  DeviceCategory.dvd: 110,
+};
+
+const Map<DeviceCategory, int> _expectedBrandCounts = <DeviceCategory, int>{
+  DeviceCategory.tv: 130,
+  DeviceCategory.airConditioner: 94,
+  DeviceCategory.light: 113,
+  DeviceCategory.fan: 81,
+  DeviceCategory.setTopBox: 71,
+  DeviceCategory.projector: 66,
+  DeviceCategory.speaker: 128,
+  DeviceCategory.dvd: 47,
 };
 
 void main() {
@@ -39,7 +51,19 @@ void main() {
       );
       expect(catalog.database.license, 'CC0-1.0');
       expect(catalog.database.licenseNotice, contains('2319685'));
-      expect(catalog.codeSets, hasLength(62));
+      expect(catalog.database.licenseNotice, contains('probonopd/irdb'));
+      expect(
+        catalog.database.sources.map((source) => source.name),
+        containsAll(<String>['Flipper-IRDB', 'probonopd/irdb']),
+      );
+      expect(catalog.database.sources, hasLength(2));
+      expect(
+        catalog.database.sources
+            .firstWhere((source) => source.name == 'probonopd/irdb')
+            .licenseNotice,
+        contains('Contains/accesses irdb'),
+      );
+      expect(catalog.codeSets, hasLength(1456));
       for (final entry in _expectedCodeSetCounts.entries) {
         expect(
           catalog.codeSetCountFor(entry.key),
@@ -47,7 +71,37 @@ void main() {
           reason: entry.key.id,
         );
       }
+      for (final entry in _expectedBrandCounts.entries) {
+        expect(
+          catalog.brandsFor(entry.key),
+          hasLength(entry.value),
+          reason: entry.key.id,
+        );
+      }
       expect(catalog.codeSetCountFor(DeviceCategory.custom), 0);
+      // Existing catalog code sets are preserved with the same IDs and data.
+      for (final id in <String>[
+        'tv-samsung-bn59-01301a',
+        'tv-lg-24lj4840',
+        'tv-sony-rm-yd028',
+        'tv-tcl-50s423',
+        'tv-sharp-lc-42lb261u',
+        'led-lethe-24-key',
+        'led-generic-44-key',
+        'fan-dyson-fan-hp04',
+        'stb-formuler-z8',
+        'projector-benq-tk800m',
+        'speaker-jbl-cinema-sb120',
+        'dvd-oppo-bdp93',
+        'ac-midea-48bit',
+        'ac-generic-midea',
+      ]) {
+        expect(catalog.codeSetById(id), isNotNull, reason: id);
+      }
+      expect(
+        catalog.codeSetById('tv-samsung-bn59-01301a')!.actions,
+        hasLength(25),
+      );
     },
   );
 
@@ -76,30 +130,153 @@ void main() {
         for (final actionId in expected.actions.keys) {
           final expectedSignal = expected.actions[actionId]!;
           final actualSignal = actual.actions[actionId]!;
-          expect(actualSignal.carrierFrequencyHz, expectedSignal.carrierFrequencyHz);
+          expect(
+            actualSignal.carrierFrequencyHz,
+            expectedSignal.carrierFrequencyHz,
+          );
           expect(actualSignal.protocol, expectedSignal.protocol);
           expect(actualSignal.pattern, expectedSignal.pattern);
         }
       }
-      expect(offloaded.brandsFor(DeviceCategory.tv), sync.brandsFor(DeviceCategory.tv));
+      expect(
+        offloaded.brandsFor(DeviceCategory.tv),
+        sync.brandsFor(DeviceCategory.tv),
+      );
     },
   );
 
   test('TV brands are derived from code sets and sorted A–Z', () {
-    expect(catalog.brandsFor(DeviceCategory.tv), <String>[
-      'Hisense',
-      'Insignia',
-      'LG',
-      'Panasonic',
-      'Philips',
-      'Samsung',
-      'Sharp',
-      'Sony',
-      'TCL',
-      'Toshiba',
-      'Vizio',
-    ]);
-    expect(catalog.brandsFor(DeviceCategory.tv), hasLength(11));
+    final brands = catalog.brandsFor(DeviceCategory.tv);
+    expect(brands, hasLength(130));
+    expect(
+      brands,
+      containsAll(<String>[
+        'Hisense',
+        'Insignia',
+        'LG',
+        'Panasonic',
+        'Philips',
+        'Samsung',
+        'Sharp',
+        'Sony',
+        'TCL',
+        'Toshiba',
+        'Vizio',
+        'Devant',
+        'Xiaomi',
+      ]),
+    );
+    expect(brands, isNot(contains('Skyworth')));
+    expect(brands, isNot(contains('Coocaa')));
+    final sorted = List<String>.of(brands)
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    expect(brands, sorted);
+    // Aliases/capitalisation must not create duplicate brands.
+    final keys = brands.map(
+      (brand) => brand.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), ''),
+    );
+    expect(keys.toSet(), hasLength(brands.length));
+  });
+
+  test(
+    'prioritized brands with real codes are supported in their categories',
+    () {
+      expect(
+        catalog.brandsFor(DeviceCategory.airConditioner),
+        containsAll(<String>[
+          'Carrier',
+          'Daikin',
+          'Panasonic',
+          'LG',
+          'Samsung',
+          'TCL',
+          'Midea',
+          'Haier',
+          'Gree',
+          'Sharp',
+          'Hitachi',
+        ]),
+      );
+      expect(
+        catalog.brandsFor(DeviceCategory.airConditioner),
+        isNot(contains('Condura')),
+      );
+      expect(
+        catalog.brandsFor(DeviceCategory.airConditioner),
+        isNot(contains('Koppel')),
+      );
+      expect(
+        catalog.brandsFor(DeviceCategory.airConditioner),
+        isNot(contains('Kolin')),
+      );
+      expect(catalog.brandsFor(DeviceCategory.fan), contains('KDK'));
+      expect(
+        catalog.brandsFor(DeviceCategory.fan),
+        isNot(contains('Hanabishi')),
+      );
+      expect(catalog.brandsFor(DeviceCategory.fan), isNot(contains('Asahi')));
+      expect(
+        catalog.brandsFor(DeviceCategory.fan),
+        isNot(contains('Standard')),
+      );
+      // Extra code sets for existing brands are additions, not replacements.
+      expect(
+        catalog.codeSetsFor(DeviceCategory.tv, 'Samsung'),
+        hasLength(greaterThan(2)),
+      );
+      expect(
+        catalog.codeSetsFor(DeviceCategory.airConditioner, 'Midea'),
+        hasLength(greaterThan(1)),
+      );
+    },
+  );
+
+  test('startup index loads imported brands and code sets on demand', () async {
+    const repository = AssetSampleCodeCatalogRepository(null, false);
+    final index = await repository.loadIndex();
+    expect(index.codeSets, hasLength(1456));
+    // Legacy entries stay immediately usable for existing saved remotes.
+    expect(
+      index.codeSetById('tv-samsung-bn59-01301a')!.isMetadataOnly,
+      isFalse,
+    );
+    // Newly imported brands are metadata stubs until requested.
+    expect(
+      index.codeSetsFor(DeviceCategory.tv, 'Devant').single.isMetadataOnly,
+      isTrue,
+    );
+    expect(
+      index.codeSetsFor(DeviceCategory.tv, 'Devant').single.actions,
+      isEmpty,
+    );
+    final devant = await repository.loadCodeSetsForBrand(
+      DeviceCategory.tv,
+      'Devant',
+    );
+    expect(devant, hasLength(1));
+    expect(devant.single.actions, isNotEmpty);
+    final samsung = await repository.loadCodeSetById('tv-samsung-aa59-00443a');
+    expect(samsung, isNotNull);
+    expect(samsung!.isMetadataOnly, isFalse);
+    expect(samsung.actions, isNotEmpty);
+  });
+
+  test('imported code sets are sorted most-complete-first and untested', () {
+    for (final category in DeviceCategory.values) {
+      if (category == DeviceCategory.custom) {
+        continue;
+      }
+      for (final brand in catalog.brandsFor(category)) {
+        final sets = catalog.codeSetsFor(category, brand);
+        var previous = 1 << 30;
+        for (final set in sets) {
+          final count = set.isAc ? 1000 : set.actions.length;
+          expect(count, lessThanOrEqualTo(previous), reason: set.id);
+          previous = count;
+          expect(set.verificationStatus, CodeVerificationStatus.untested);
+        }
+      }
+    }
   });
 
   test('popular brands are filtered to brands that actually have codes', () {
@@ -133,17 +310,16 @@ void main() {
       }
       expect(catalog.hasCodesFor(category), isTrue, reason: category.id);
       expect(catalog.brandsFor(category), isNotEmpty, reason: category.id);
-      expect(
-        catalog.codeSetsFor(category, 'Samsung'),
-        category == DeviceCategory.tv || category == DeviceCategory.speaker
-            ? isNotEmpty
-            : isEmpty,
-        reason: category.id,
-      );
     }
+    expect(catalog.codeSetsFor(DeviceCategory.tv, 'Samsung'), isNotEmpty);
+    expect(catalog.codeSetsFor(DeviceCategory.speaker, 'Samsung'), isNotEmpty);
   });
 
   test('every brand has at least one complete, testable code set', () {
+    final sourceCommits = <String>{
+      catalog.database.commit,
+      ...catalog.database.sources.map((source) => source.commit),
+    };
     for (final category in DeviceCategory.values) {
       if (category == DeviceCategory.custom) {
         continue;
@@ -165,12 +341,18 @@ void main() {
             isNotNull,
             reason: '${set.id} has no confirmation action',
           );
-          if (category == DeviceCategory.airConditioner) {
+          if (category == DeviceCategory.airConditioner && set.isAc) {
             expect(set.acProfile, isNotNull, reason: set.id);
             continue;
           }
           expect(set.actions, isNotEmpty, reason: set.id);
-          expect(set.sourceUrl, contains(catalog.database.commit));
+          if (category != DeviceCategory.airConditioner) {
+            expect(
+              sourceCommits.any(set.sourceUrl.contains),
+              isTrue,
+              reason: '${set.id} has no pinned source URL',
+            );
+          }
           for (final actionId in set.actions.keys) {
             expect(
               template.actions.containsKey(actionId),
@@ -226,9 +408,8 @@ void main() {
     'AC code sets expose the Midea full-state profile, not fixed buttons',
     () {
       for (final brand in <String>['Midea', 'Generic']) {
-        final set = catalog
-            .codeSetsFor(DeviceCategory.airConditioner, brand)
-            .single;
+        final sets = catalog.codeSetsFor(DeviceCategory.airConditioner, brand);
+        final set = sets.firstWhere((candidate) => candidate.isAc);
         expect(set.isAc, isTrue);
         expect(set.acProfile?.id, 'midea');
         expect(set.actions, isEmpty);
@@ -242,6 +423,13 @@ void main() {
           isTrue,
         );
       }
+      final fixed = catalog.codeSetsFor(
+        DeviceCategory.airConditioner,
+        'Daikin',
+      );
+      expect(fixed, isNotEmpty);
+      expect(fixed.every((set) => !set.isAc), isTrue);
+      expect(fixed.first.actions, isNotEmpty);
     },
   );
 

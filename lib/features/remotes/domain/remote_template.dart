@@ -70,7 +70,7 @@ class RemoteTemplate {
   }
 
   bool isAvailable(CodeSet codeSet, String actionId) {
-    if (statefulAc) {
+    if (statefulAc && codeSet.isAc) {
       return actions.containsKey(actionId);
     }
     return codeSet.hasAction(actionId);
@@ -82,11 +82,23 @@ class RemoteTemplate {
         return actionId;
       }
     }
+    // Imported remotes occasionally lack a Power key. Any real mapped button
+    // can still be tested first rather than hiding an otherwise usable code set.
+    for (final actionId in actions.keys) {
+      if (isAvailable(codeSet, actionId)) {
+        return actionId;
+      }
+    }
     return null;
   }
 
   String? confirmActionFor(CodeSet codeSet, {String? excludeActionId}) {
     for (final actionId in confirmPriority) {
+      if (actionId != excludeActionId && isAvailable(codeSet, actionId)) {
+        return actionId;
+      }
+    }
+    for (final actionId in actions.keys) {
       if (actionId != excludeActionId && isAvailable(codeSet, actionId)) {
         return actionId;
       }
@@ -113,15 +125,100 @@ abstract final class RemoteTemplateRegistry {
         semanticLabel: 'Power',
         icon: Icons.power_settings_new_rounded,
       ),
+      'powerOn': RemoteActionSpec(
+        id: 'powerOn',
+        label: 'On',
+        semanticLabel: 'Power on',
+        icon: Icons.power_settings_new_rounded,
+      ),
+      'powerOff': RemoteActionSpec(
+        id: 'powerOff',
+        label: 'Off',
+        semanticLabel: 'Power off',
+        icon: Icons.power_settings_new_rounded,
+      ),
       'tempUp': RemoteActionSpec(
         id: 'tempUp',
         label: 'Temp +',
         semanticLabel: 'Increase temperature',
         icon: Icons.add_rounded,
       ),
+      'tempDown': RemoteActionSpec(
+        id: 'tempDown',
+        label: 'Temp −',
+        semanticLabel: 'Decrease temperature',
+        icon: Icons.remove_rounded,
+      ),
+      'mode': RemoteActionSpec(
+        id: 'mode',
+        label: 'Mode',
+        semanticLabel: 'Mode',
+        icon: Icons.tune_rounded,
+      ),
+      'fanSpeed': RemoteActionSpec(
+        id: 'fanSpeed',
+        label: 'Fan',
+        semanticLabel: 'Fan speed',
+        icon: Icons.air_rounded,
+      ),
+      'swing': RemoteActionSpec(
+        id: 'swing',
+        label: 'Swing',
+        semanticLabel: 'Swing',
+        icon: Icons.swap_vert_rounded,
+      ),
+      'timer': RemoteActionSpec(
+        id: 'timer',
+        label: 'Timer',
+        semanticLabel: 'Timer',
+        icon: Icons.timer_outlined,
+      ),
+      'sleep': RemoteActionSpec(
+        id: 'sleep',
+        label: 'Sleep',
+        semanticLabel: 'Sleep',
+        icon: Icons.bedtime_rounded,
+      ),
+      'turbo': RemoteActionSpec(
+        id: 'turbo',
+        label: 'Turbo',
+        semanticLabel: 'Turbo',
+        icon: Icons.speed_rounded,
+      ),
     },
-    primaryTestPriority: const <String>['power'],
-    confirmPriority: const <String>['tempUp'],
+    primaryTestPriority: const <String>[
+      'power',
+      'powerOn',
+      'tempUp',
+      'tempDown',
+      'mode',
+      'fanSpeed',
+      'swing',
+      'timer',
+      'sleep',
+      'turbo',
+      'powerOff',
+    ],
+    confirmPriority: const <String>[
+      'tempUp',
+      'tempDown',
+      'mode',
+      'fanSpeed',
+      'swing',
+      'timer',
+      'sleep',
+      'turbo',
+      'powerOn',
+      'powerOff',
+    ],
+    sections: const <RemoteLayoutSection>[
+      RemoteLayoutSection.wrap(
+        rows: <List<String?>>[
+          <String?>['power', 'powerOn', 'powerOff', 'mode', 'fanSpeed'],
+          <String?>['tempDown', 'tempUp', 'swing', 'timer', 'sleep', 'turbo'],
+        ],
+      ),
+    ],
     statefulAc: true,
   );
 

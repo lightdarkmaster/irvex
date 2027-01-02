@@ -16,6 +16,17 @@ import '../application/macro_runner.dart';
 import '../data/macro_repository.dart';
 import '../domain/macro.dart';
 
+String _remoteCodeSetIdsKey(List<SavedRemote> remotes) {
+  final ids = <String>{
+    for (final remote in remotes)
+      if (!remote.isCustom &&
+          remote.category != DeviceCategory.airConditioner &&
+          remote.codeSetId != 'custom')
+        remote.codeSetId,
+  }.toList()..sort();
+  return ids.join('|');
+}
+
 /// Lists saved macros, runs them step by step and opens the editor.
 class MacrosScreen extends ConsumerStatefulWidget {
   const MacrosScreen({super.key});
@@ -165,7 +176,13 @@ class _MacrosScreenState extends ConsumerState<MacrosScreen> {
   Widget build(BuildContext context) {
     final macrosAsync = ref.watch(macrosProvider);
     final remotesAsync = ref.watch(savedRemotesProvider);
-    final catalogAsync = ref.watch(codeCatalogProvider);
+    final baseCatalogAsync = ref.watch(codeCatalogProvider);
+    final idsKey = _remoteCodeSetIdsKey(
+      remotesAsync.value ?? const <SavedRemote>[],
+    );
+    final catalogAsync = idsKey.isEmpty
+        ? baseCatalogAsync
+        : ref.watch(catalogForRemotesProvider(idsKey));
     final hasEmitter =
         ref.watch(irCapabilitiesProvider).value?.hasEmitter ?? false;
 
@@ -394,7 +411,11 @@ class _MacroCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.s8),
             for (var index = 0; index < macro.steps.length; index++)
               Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.s8, right: AppSpacing.s8, bottom: AppSpacing.s8),
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.s8,
+                  right: AppSpacing.s8,
+                  bottom: AppSpacing.s8,
+                ),
                 child: Row(
                   children: [
                     SizedBox(
@@ -550,7 +571,13 @@ class _MacroEditorScreenState extends ConsumerState<MacroEditorScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final remotesAsync = ref.watch(savedRemotesProvider);
-    final catalogAsync = ref.watch(codeCatalogProvider);
+    final baseCatalogAsync = ref.watch(codeCatalogProvider);
+    final idsKey = _remoteCodeSetIdsKey(
+      remotesAsync.value ?? const <SavedRemote>[],
+    );
+    final catalogAsync = idsKey.isEmpty
+        ? baseCatalogAsync
+        : ref.watch(catalogForRemotesProvider(idsKey));
 
     return Scaffold(
       appBar: AppBar(

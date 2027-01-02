@@ -1,0 +1,99 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/CIS BOX/TV/1,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: GUIDE
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 0E 00 00 00
+#
+name: VOL UP
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 12 00 00 00
+#
+name: VOL DN
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 13 00 00 00
+#
+name: ANT
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 2A 00 00 00
+#
+name: PWR ON
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 2E 00 00 00
+#
+name: PWR OFF
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 2F 00 00 00
+#
+name: DISPLAY
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 3A 00 00 00
+#
+name: IN1
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 40 00 00 00
+#
+name: IN2
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 41 00 00 00
+#
+name: IN3
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 42 00 00 00
+#
+name: IN4
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 47 00 00 00
+#
+name: IN5
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 48 00 00 00
+#
+name: PIP ON OFF
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 5B 00 00 00
+#
+name: PIC MODE
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 5E 00 00 00
+#
+name: EXIT
+type: parsed
+protocol: SIRC
+address: 01 00 00 00
+command: 63 00 00 00
+#

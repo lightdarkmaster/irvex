@@ -16,16 +16,35 @@ abstract interface class CodeCatalogRepository {
   Future<CodeCatalog> load();
 }
 
-/// Reads the bundled sample catalog manifest and parses its Flipper `.ir`
-/// files into transmit-ready [CodeSet]s.
+/// Optional on-demand loading API implemented by the bundled asset catalog.
 ///
-/// The asset files are copied verbatim from a pinned Flipper-IRDB commit; see
-/// `assets/irdb/sample_catalog.json` for provenance and licence metadata.
-class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
-  const AssetSampleCodeCatalogRepository([
-    this._bundle,
-    bool? offloadParsing,
-  ]) : _offloadParsing = offloadParsing;
+/// Keeping this separate from [CodeCatalogRepository] lets lightweight test
+/// fakes keep implementing only [CodeCatalogRepository].
+abstract interface class LazyCodeCatalogRepository
+    implements CodeCatalogRepository {
+  /// Fast startup index: brand lists and counts are available immediately,
+  /// while newly imported code sets remain metadata stubs until requested.
+  Future<CodeCatalog> loadIndex();
+
+  /// Parses and returns every code set for one category/brand pair.
+  Future<List<CodeSet>> loadCodeSetsForBrand(
+    DeviceCategory category,
+    String brand,
+  );
+
+  /// Parses one code set by its stable ID (for saved remotes and macros).
+  Future<CodeSet?> loadCodeSetById(String id);
+}
+
+/// Reads the bundled catalog manifest and parses its Flipper `.ir` files into
+/// transmit-ready [CodeSet]s.
+///
+/// Source files are copied verbatim from pinned open IR database commits; see
+/// `assets/irdb/sample_catalog.json`, `docs/brand-coverage.md` and
+/// `THIRD_PARTY_NOTICES.md` for provenance and licence metadata.
+class AssetSampleCodeCatalogRepository implements LazyCodeCatalogRepository {
+  const AssetSampleCodeCatalogRepository([this._bundle, bool? offloadParsing])
+    : _offloadParsing = offloadParsing;
 
   static const String manifestAsset = 'assets/irdb/sample_catalog.json';
 
@@ -51,10 +70,7 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
     );
   }
 
-  @override
-  Future<CodeCatalog> load() async {
-    // Do not cache the assets: the catalog is loaded once per app run, and
-    // cached rootBundle futures outlive widget-test fake-async zones.
+  Future<_ManifestData> _readManifest() async {
     final rawManifest = await _loadText(manifestAsset);
     final decoded = jsonDecode(rawManifest);
     if (decoded is! Map<String, dynamic>) {
@@ -62,6 +78,30 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
     }
 
     final databaseMap = _asMap(decoded['database'], 'database');
+    final rawSources = decoded['sources'];
+    final sources = <CodeDatabaseSource>[];
+    if (rawSources is List) {
+      for (final rawSource in rawSources) {
+        if (rawSource is! Map) {
+          continue;
+        }
+        final map = Map<String, dynamic>.from(rawSource);
+        sources.add(
+          CodeDatabaseSource(
+            name: _asString(map['name'], 'sources[].name'),
+            repository: _asString(map['repository'], 'sources[].repository'),
+            commit: _asString(map['commit'], 'sources[].commit'),
+            license: _asString(map['license'], 'sources[].license'),
+            licenseNotice: _asString(
+              map['licenseNotice'],
+              'sources[].licenseNotice',
+            ),
+            licenseFile: map['licenseFile'] as String?,
+            attribution: map['attribution'] as String?,
+          ),
+        );
+      }
+    }
     final database = CodeDatabaseInfo(
       name: _asString(databaseMap['name'], 'database.name'),
       repository: _asString(databaseMap['repository'], 'database.repository'),
@@ -71,6 +111,7 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
         databaseMap['licenseNotice'],
         'database.licenseNotice',
       ),
+      sources: List<CodeDatabaseSource>.unmodifiable(sources),
     );
 
     final popularBrands = <DeviceCategory, List<String>>{};
@@ -93,21 +134,89 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
       throw const FormatException('IR catalog manifest has no codeSets list.');
     }
     final entries = <Map<String, dynamic>>[
-      for (final rawCodeSet in rawCodeSets)
-        _asMap(rawCodeSet, 'codeSets[]'),
+      for (final rawCodeSet in rawCodeSets) _asMap(rawCodeSet, 'codeSets[]'),
     ];
-    final codeSets = await _loadCodeSets(entries);
+    return _ManifestData(
+      database: database,
+      popularBrands: popularBrands,
+      entries: entries,
+    );
+  }
+
+  @override
+  Future<CodeCatalog> load() async {
+    // Do not cache the assets: the catalog is loaded once per app run, and
+    // cached rootBundle futures outlive widget-test fake-async zones.
+    final manifest = await _readManifest();
+    final codeSets = await _loadCodeSets(manifest.entries);
 
     return CodeCatalog(
-      database: database,
+      database: manifest.database,
       codeSets: codeSets,
-      popularBrandNames: popularBrands,
+      popularBrandNames: manifest.popularBrands,
     );
+  }
+
+  @override
+  Future<CodeCatalog> loadIndex() async {
+    final manifest = await _readManifest();
+    // Legacy entries (those shipped before the open-database expansion) stay
+    // eagerly parsed so existing saved remotes and tests keep working without
+    // an extra async hop. Newly imported code sets are parsed on demand only.
+    final legacyEntries = <Map<String, dynamic>>[
+      for (final entry in manifest.entries)
+        if (entry['addedBy'] == null) entry,
+    ];
+    final legacySets = await _loadCodeSets(legacyEntries);
+    final parsedById = <String, CodeSet>{
+      for (final codeSet in legacySets) codeSet.id: codeSet,
+    };
+    final codeSets = <CodeSet>[
+      for (final entry in manifest.entries)
+        parsedById[_asString(entry['id'], 'codeSet.id')] ??
+            _metadataCodeSet(entry),
+    ];
+    return CodeCatalog(
+      database: manifest.database,
+      codeSets: codeSets,
+      popularBrandNames: manifest.popularBrands,
+    );
+  }
+
+  @override
+  Future<List<CodeSet>> loadCodeSetsForBrand(
+    DeviceCategory category,
+    String brand,
+  ) async {
+    final manifest = await _readManifest();
+    final entries = <Map<String, dynamic>>[
+      for (final entry in manifest.entries)
+        if (entry['categoryId'] == category.id && entry['brand'] == brand)
+          entry,
+    ];
+    if (entries.isEmpty) {
+      return const <CodeSet>[];
+    }
+    return _loadCodeSets(entries);
+  }
+
+  @override
+  Future<CodeSet?> loadCodeSetById(String id) async {
+    final manifest = await _readManifest();
+    for (final entry in manifest.entries) {
+      if (entry['id'] == id) {
+        return _loadCodeSet(entry);
+      }
+    }
+    return null;
   }
 
   Future<List<CodeSet>> _loadCodeSets(
     List<Map<String, dynamic>> entries,
   ) async {
+    if (entries.isEmpty) {
+      return const <CodeSet>[];
+    }
     if (!_shouldOffload) {
       return Future.wait<CodeSet>([
         for (final entry in entries) _loadCodeSet(entry),
@@ -163,10 +272,33 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
     return _parseCodeSet(entry, source);
   }
 
-  static CodeSet _parseCodeSet(
-    Map<String, dynamic> entry,
-    String? source,
-  ) {
+  static CodeSet _metadataCodeSet(Map<String, dynamic> entry) {
+    final id = _asString(entry['id'], 'codeSet.id');
+    final categoryId = _asString(entry['categoryId'], '$id.categoryId');
+    final category = DeviceCategory.tryFromId(categoryId);
+    if (category == null) {
+      throw FormatException(
+        'Code set "$id" has unknown category "$categoryId".',
+      );
+    }
+    return CodeSet(
+      id: id,
+      category: category,
+      brand: _asString(entry['brand'], '$id.brand'),
+      model: _asString(entry['model'], '$id.model'),
+      sourcePath: _asString(entry['sourcePath'], '$id.sourcePath'),
+      sourceUrl: _asString(entry['sourceUrl'], '$id.sourceUrl'),
+      actions: const <String, IrSignal>{},
+      layoutVariant: entry['layoutVariant'] as String?,
+      verificationStatus: CodeVerificationStatus.fromId(
+        entry['verificationStatus'] as String?,
+      ),
+      source: entry['source'] as String?,
+      isMetadataOnly: true,
+    );
+  }
+
+  static CodeSet _parseCodeSet(Map<String, dynamic> entry, String? source) {
     final id = _asString(entry['id'], 'codeSet.id');
     final categoryId = _asString(entry['categoryId'], '$id.categoryId');
     final category = DeviceCategory.tryFromId(categoryId);
@@ -179,6 +311,10 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
     final model = _asString(entry['model'], '$id.model');
     final sourcePath = _asString(entry['sourcePath'], '$id.sourcePath');
     final sourceUrl = _asString(entry['sourceUrl'], '$id.sourceUrl');
+    final verificationStatus = CodeVerificationStatus.fromId(
+      entry['verificationStatus'] as String?,
+    );
+    final sourceName = entry['source'] as String?;
     final rawActions = _asMap(entry['actions'], '$id.actions');
     final rawProfile = entry['acProfile'];
     final layoutVariant = entry['layoutVariant'] as String?;
@@ -201,6 +337,8 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
         actions: const <String, IrSignal>{},
         layoutVariant: layoutVariant,
         acProfile: profile,
+        verificationStatus: verificationStatus,
+        source: sourceName,
       );
     }
 
@@ -243,6 +381,8 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
       sourceUrl: sourceUrl,
       actions: actions,
       layoutVariant: layoutVariant,
+      verificationStatus: verificationStatus,
+      source: sourceName,
     );
   }
 
@@ -262,4 +402,16 @@ class AssetSampleCodeCatalogRepository implements CodeCatalogRepository {
     }
     throw FormatException('IR catalog field "$field" must be a string.');
   }
+}
+
+class _ManifestData {
+  const _ManifestData({
+    required this.database,
+    required this.popularBrands,
+    required this.entries,
+  });
+
+  final CodeDatabaseInfo database;
+  final Map<DeviceCategory, List<String>> popularBrands;
+  final List<Map<String, dynamic>> entries;
 }
