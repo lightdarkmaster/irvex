@@ -1,0 +1,129 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/Quasar/TV/128,0.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: SLEEP
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: F0 00 00 00
+#
+name: 1
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 00 01 00 00
+#
+name: 2
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 10 01 00 00
+#
+name: 3
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 20 01 00 00
+#
+name: 4
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 30 01 00 00
+#
+name: 5
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 40 01 00 00
+#
+name: 6
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 50 01 00 00
+#
+name: 7
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 60 01 00 00
+#
+name: 8
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 70 01 00 00
+#
+name: 9
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 80 01 00 00
+#
+name: 0
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 90 01 00 00
+#
+name: VOLUME +
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 00 02 00 00
+#
+name: VOLUME -
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 10 02 00 00
+#
+name: MUTE
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 20 03 00 00
+#
+name: CHANNEL +
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 40 03 00 00
+#
+name: CHANNEL -
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 50 03 00 00
+#
+name: RTUNE
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 70 03 00 00
+#
+name: RECALL
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: 90 03 00 00
+#
+name: POWER
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 00
+command: D0 03 00 00
+#
+name: ACTION
+type: parsed
+protocol: Kaseikyo
+address: 80 02 20 01
+command: 20 01 00 00
+#

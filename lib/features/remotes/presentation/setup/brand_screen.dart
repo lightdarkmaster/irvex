@@ -66,67 +66,67 @@ class _BrandScreenState extends ConsumerState<BrandScreen> {
               AppSpacing.s16 + bottomInset,
             ),
             child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'My brand isn’t listed',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'My brand isn’t listed',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(height: AppSpacing.s8),
-                  Text(
-                    'Two ways to add a device whose brand is not in the list yet.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  'Two ways to add a device whose brand is not in the list yet.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
-                  const SizedBox(height: AppSpacing.s16),
-                  _SheetOption(
-                    key: const Key('try-generic-codes'),
-                    icon: Icons.auto_fix_high_rounded,
-                    accent: category.accent,
-                    title: 'Try generic codes',
-                    subtitle: 'A universal-code search is not included yet. Pick another brand from the A–Z list, or build a custom remote from codes you already have.',
-                    onTap: () {
-                      Navigator.of(sheetContext).pop();
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Universal code search is not available for this category yet. You can build a custom remote instead.',
-                          ),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                _SheetOption(
+                  key: const Key('try-generic-codes'),
+                  icon: Icons.auto_fix_high_rounded,
+                  accent: category.accent,
+                  title: 'Try generic codes',
+                  subtitle: 'A universal-code search is not included yet. Pick another brand from the A–Z list, or build a custom remote from codes you already have.',
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Universal code search is not available for this category yet. You can build a custom remote instead.',
                         ),
-                      );
-                    },
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                _SheetOption(
+                  key: const Key('build-custom-remote'),
+                  icon: Icons.dashboard_customize_rounded,
+                  accent: category.accent,
+                  title: 'Build a custom remote',
+                  subtitle: 'Import your own Flipper .ir or Pronto Hex / raw timing codes for a missing brand. Codes are saved only on this device and stay untested until you confirm them.',
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    navigator.push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CustomRemoteScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    child: const Text('Close'),
                   ),
-                  const SizedBox(height: AppSpacing.s8),
-                  _SheetOption(
-                    key: const Key('build-custom-remote'),
-                    icon: Icons.dashboard_customize_rounded,
-                    accent: category.accent,
-                    title: 'Build a custom remote',
-                    subtitle: 'Start from a blank grid and add buttons from Pronto Hex, raw timings or a Flipper .ir file.',
-                    onTap: () {
-                      Navigator.of(sheetContext).pop();
-                      navigator.push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const CustomRemoteScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: const Text('Close'),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
         );
       },
     );
@@ -371,7 +371,7 @@ class _BrandBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s8),
           Text(
-            'Only brands with verified code sets for ${category.label} are listed. Pick one to start testing.',
+            'Only brands with real code sets for ${category.label} are listed. Imported codes are untested until you confirm them on your device.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.4,

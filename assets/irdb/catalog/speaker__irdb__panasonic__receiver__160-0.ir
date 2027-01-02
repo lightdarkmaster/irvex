@@ -1,0 +1,51 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/Panasonic/Receiver/160,0.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: VOLUME +
+type: parsed
+protocol: Kaseikyo
+address: A0 02 20 00
+command: 00 02 00 00
+#
+name: VOLUME -
+type: parsed
+protocol: Kaseikyo
+address: A0 02 20 00
+command: 10 02 00 00
+#
+name: MUTE
+type: parsed
+protocol: Kaseikyo
+address: A0 02 20 00
+command: 20 03 00 00
+#
+name: DVD
+type: parsed
+protocol: Kaseikyo
+address: A0 02 20 02
+command: 40 01 00 00
+#
+name: AUX
+type: parsed
+protocol: Kaseikyo
+address: A0 02 20 02
+command: A0 01 00 00
+#
+name: TV
+type: parsed
+protocol: Kaseikyo
+address: A0 02 20 02
+command: C0 01 00 00
+#
+name: VCR
+type: parsed
+protocol: Kaseikyo
+address: A0 02 20 02
+command: E0 01 00 00
+#

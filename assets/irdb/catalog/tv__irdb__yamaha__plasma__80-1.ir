@@ -1,0 +1,147 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/Yamaha/Plasma/80,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: POWER TOGGLE
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 00 00 00 00
+#
+name: POWER ON
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 01 00 00 00
+#
+name: POWER OFF
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 02 00 00 00
+#
+name: VOLUME UP
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 03 00 00 00
+#
+name: VOLUME DOWN
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 04 00 00 00
+#
+name: MUTE
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 05 00 00 00
+#
+name: PINP
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 06 00 00 00
+#
+name: RECALL
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 07 00 00 00
+#
+name: INPUT RGB1
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 09 00 00 00
+#
+name: INPUT RGB2
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 0A 00 00 00
+#
+name: INPUT AV1
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 0B 00 00 00
+#
+name: INPUT AV2
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 0C 00 00 00
+#
+name: INPUT AV3
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 0D 00 00 00
+#
+name: INPUT AV4
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 0E 00 00 00
+#
+name: AUTO
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 12 00 00 00
+#
+name: MENU
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 13 00 00 00
+#
+name: CURSOR UP
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 14 00 00 00
+#
+name: CURSOR DOWN
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 15 00 00 00
+#
+name: CURSOR RIGHT
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 16 00 00 00
+#
+name: CURSOR LEFT
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 17 00 00 00
+#
+name: ENTER
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 18 00 00 00
+#
+name: DISPLAY SIZE CHANGE
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 19 00 00 00
+#
+name: RETURN
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 1A 00 00 00
+#

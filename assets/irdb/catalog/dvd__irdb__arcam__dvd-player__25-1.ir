@@ -1,0 +1,807 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/Arcam/DVD Player/25,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: 0
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 00 00 00 00
+#
+name: 0A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 00 00 00 00
+#
+name: 1
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 01 00 00 00
+#
+name: 1A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 01 00 00 00
+#
+name: TRACK 1
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 01 00 00 00
+#
+name: 2
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 02 00 00 00
+#
+name: 2A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 02 00 00 00
+#
+name: TRACK 2
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 02 00 00 00
+#
+name: 3
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 03 00 00 00
+#
+name: 3A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 03 00 00 00
+#
+name: TRACK 3
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 03 00 00 00
+#
+name: 4
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 04 00 00 00
+#
+name: 4A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 04 00 00 00
+#
+name: TRACK 4
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 04 00 00 00
+#
+name: 5
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 05 00 00 00
+#
+name: 5A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 05 00 00 00
+#
+name: TRACK 5
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 05 00 00 00
+#
+name: 6
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 06 00 00 00
+#
+name: 6A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 06 00 00 00
+#
+name: TRACK 6
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 06 00 00 00
+#
+name: 7
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 07 00 00 00
+#
+name: 7A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 07 00 00 00
+#
+name: TRACK 7
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 07 00 00 00
+#
+name: 8
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 08 00 00 00
+#
+name: 8A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 08 00 00 00
+#
+name: TRACK 8
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 08 00 00 00
+#
+name: 9
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 09 00 00 00
+#
+name: 9A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 09 00 00 00
+#
+name: TRACK 9
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 09 00 00 00
+#
+name: TRACK 10
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0A 00 00 00
+#
+name: TRACK 11
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0B 00 00 00
+#
+name: POWER
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0C 00 00 00
+#
+name: POWER_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0C 00 00 00
+#
+name: TRACK 12
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0C 00 00 00
+#
+name: POWERA
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0C 00 00 00
+#
+name: TRACK 13
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0D 00 00 00
+#
+name: TRACK 14
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0E 00 00 00
+#
+name: TRACK 15
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 0F 00 00 00
+#
+name: TRACK 16
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 10 00 00 00
+#
+name: TRACK 17
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 11 00 00 00
+#
+name: DISPLAY
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 12 00 00 00
+#
+name: DISPLAY_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 12 00 00 00
+#
+name: TRACK 18
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 12 00 00 00
+#
+name: DISP
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 12 00 00 00
+#
+name: DISP A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 12 00 00 00
+#
+name: TRACK 19
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 13 00 00 00
+#
+name: TRACK 20
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 14 00 00 00
+#
+name: TRACK 21
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 15 00 00 00
+#
+name: TRACK 22
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 16 00 00 00
+#
+name: TRACK 23
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 17 00 00 00
+#
+name: TRACK 24
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 18 00 00 00
+#
+name: TRACK 25
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 19 00 00 00
+#
+name: REPEAT
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1D 00 00 00
+#
+name: REPEAT TOGGLE
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1D 00 00 00
+#
+name: REPEAT A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1D 00 00 00
+#
+name: SLOWF
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1E 00 00 00
+#
+name: SLOW FORWARD
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1E 00 00 00
+#
+name: >
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1E 00 00 00
+#
+name: >A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1E 00 00 00
+#
+name: SLOW MOTION +
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1E 00 00 00
+#
+name: SLOW +
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1E 00 00 00
+#
+name: SLOW + A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1E 00 00 00
+#
+name: SLOWR
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1F 00 00 00
+#
+name: SLOW REWIND
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1F 00 00 00
+#
+name: <
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1F 00 00 00
+#
+name: <A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1F 00 00 00
+#
+name: SLOW MOTION -
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1F 00 00 00
+#
+name: SLOW -
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1F 00 00 00
+#
+name: SLOW - A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 1F 00 00 00
+#
+name: SKIPF
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: SKIPF_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: TRACK FWD
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: >I
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: >IA
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: TRACK FORWARD
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: SKIP >>
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: NEXT
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: NEXT A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 20 00 00 00
+#
+name: SKIPB
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 21 00 00 00
+#
+name: SKIPB_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 21 00 00 00
+#
+name: TRACK BACK
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 21 00 00 00
+#
+name: I<
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 21 00 00 00
+#
+name: I<A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 21 00 00 00
+#
+name: SKIP <<
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 21 00 00 00
+#
+name: PREVIOUS
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 21 00 00 00
+#
+name: PREVIOUS A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 21 00 00 00
+#
+name: TRIM
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 25 00 00 00
+#
+name: TRIM A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 25 00 00 00
+#
+name: MODE
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 29 00 00 00
+#
+name: MODE_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 29 00 00 00
+#
+name: PROGRAMME
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 29 00 00 00
+#
+name: PROGRAMM
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 29 00 00 00
+#
+name: PROG
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 29 00 00 00
+#
+name: PROGA
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 29 00 00 00
+#
+name: OPEN
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 2D 00 00 00
+#
+name: OPEN_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 2D 00 00 00
+#
+name: OPEN/CLOSE
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 2D 00 00 00
+#
+name: STOP
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 2D 00 00 00
+#
+name: OPEN/CLOSE A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 2D 00 00 00
+#
+name: PAUSE
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 30 00 00 00
+#
+name: PAUSE_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 30 00 00 00
+#
+name: PAUSEA
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 30 00 00 00
+#
+name: PAUSE A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 30 00 00 00
+#
+name: FASTR
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 32 00 00 00
+#
+name: FASTR_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 32 00 00 00
+#
+name: FAST REWIND
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 32 00 00 00
+#
+name: <<
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 32 00 00 00
+#
+name: <<A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 32 00 00 00
+#
+name: SCAN <<
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 32 00 00 00
+#
+name: REW
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 32 00 00 00
+#
+name: REW A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 32 00 00 00
+#
+name: FASTF
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 34 00 00 00
+#
+name: FASTF_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 34 00 00 00
+#
+name: FAST FORWARD
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 34 00 00 00
+#
+name: >>
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 34 00 00 00
+#
+name: >>A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 34 00 00 00
+#
+name: SCAN >>
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 34 00 00 00
+#
+name: FWD
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 34 00 00 00
+#
+name: FWD A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 34 00 00 00
+#
+name: PLAY
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 35 00 00 00
+#
+name: PLAY_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 35 00 00 00
+#
+name: PLAYA
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 35 00 00 00
+#
+name: PLAY A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 35 00 00 00
+#
+name: STOP_A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 36 00 00 00
+#
+name: STOPA
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 36 00 00 00
+#
+name: STOP A
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 36 00 00 00
+#
+name: CLEAR
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 3A 00 00 00
+#
+name: CLEARA
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 3A 00 00 00
+#
+name: MARK_AB
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 3B 00 00 00
+#
+name: REPEAT A-B
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 3B 00 00 00
+#
+name: SIDE A/B
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 3B 00 00 00
+#
+name: A/B
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 3B 00 00 00
+#
+name: A/BA
+type: parsed
+protocol: RC5
+address: 19 00 00 00
+command: 3B 00 00 00
+#

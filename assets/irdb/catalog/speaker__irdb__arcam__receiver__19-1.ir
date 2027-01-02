@@ -1,0 +1,93 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/Arcam/Receiver/19,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: SAT
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 00 00 00 00
+#
+name: AV
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 02 00 00 00
+#
+name: TUNER
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 03 00 00 00
+#
+name: DVD
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 04 00 00 00
+#
+name: TAPE
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 05 00 00 00
+#
+name: VCR
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 06 00 00 00
+#
+name: CD
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 07 00 00 00
+#
+name: PVR/AUX
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 08 00 00 00
+#
+name: DVD-A
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 09 00 00 00
+#
+name: MUTE-TOGGLE
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 0D 00 00 00
+#
+name: VOLUME +
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 10 00 00 00
+#
+name: VOLUME -
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 11 00 00 00
+#
+name: ZONE 2 ON
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 2F 00 00 00
+#
+name: ZONE 2 OFF
+type: parsed
+protocol: RC5
+address: 13 00 00 00
+command: 30 00 00 00
+#

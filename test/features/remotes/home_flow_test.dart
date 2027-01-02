@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:irvex/app/app.dart';
 import 'package:irvex/core/ir/ir_bridge.dart';
 import 'package:irvex/core/ir/ir_bridge_provider.dart';
+import 'package:irvex/features/remotes/application/code_catalog_providers.dart';
 import 'package:irvex/features/remotes/application/saved_remotes_controller.dart';
 import 'package:irvex/features/remotes/application/setup_controller.dart';
 import 'package:irvex/features/remotes/data/saved_remotes_repository.dart';
@@ -58,7 +59,7 @@ Future<void> _openSamsungTest(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await _tapVisible(tester, find.byKey(const Key('brand-tile-Samsung')));
   expect(find.text('Step 3 of 4'), findsOneWidget);
-  expect(find.text('Code set 1 of 2'), findsOneWidget);
+  expect(find.textContaining('Code set 1 of '), findsOneWidget);
 }
 
 Future<void> _sendAndAnswer(WidgetTester tester, {required bool yes}) async {
@@ -170,7 +171,7 @@ void main() {
           reason: category.id,
         );
       }
-      expect(find.text('11 brands · 22 code sets'), findsOneWidget);
+      expect(find.text('130 brands · 373 code sets'), findsOneWidget);
       // Every device category except Other now ships with real code sets.
       expect(find.text('No codes yet'), findsOneWidget);
 
@@ -288,7 +289,7 @@ void main() {
       expect(find.text('Did your device respond?'), findsNothing);
       await _sendAndAnswer(tester, yes: false);
 
-      expect(find.text('Code set 2 of 2'), findsOneWidget);
+      expect(find.textContaining('Code set 2 of '), findsOneWidget);
       expect(find.text('Did your device respond?'), findsNothing);
       expect(container.read(setupControllerProvider).codeSetIndex, 1);
 
@@ -301,16 +302,28 @@ void main() {
       expect(draft.codeSetIndex, 1);
 
       await _tapVisible(tester, find.byKey(const Key('brand-tile-Samsung')));
-      expect(find.text('Code set 2 of 2'), findsOneWidget);
+      expect(find.textContaining('Code set 2 of '), findsOneWidget);
 
       // Saying No on the final code set shows the exhausted state.
+      final samsungSets = container
+          .read(codeCatalogProvider)
+          .requireValue
+          .codeSetsFor(DeviceCategory.tv, 'Samsung');
+      container
+          .read(setupControllerProvider.notifier)
+          .setCodeSetIndex(samsungSets.length - 1);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Code set ${samsungSets.length} of '),
+        findsOneWidget,
+      );
       await _sendAndAnswer(tester, yes: false);
       expect(find.byKey(const Key('test-exhausted')), findsOneWidget);
       expect(find.text('No response from those code sets'), findsOneWidget);
 
       // Start over returns to code set 1 and stage Power.
       await _tapVisible(tester, find.byKey(const Key('test-start-over')));
-      expect(find.text('Code set 1 of 2'), findsOneWidget);
+      expect(find.textContaining('Code set 1 of '), findsOneWidget);
       expect(find.text('Test Power'), findsOneWidget);
       expect(container.read(setupControllerProvider).codeSetIndex, 0);
     },
@@ -331,7 +344,7 @@ void main() {
       // Confirmation test: Volume +.
       expect(find.text('One more check'), findsOneWidget);
       expect(find.text('Test Volume +'), findsOneWidget);
-      expect(find.text('Code set 1 of 2'), findsOneWidget);
+      expect(find.textContaining('Code set 1 of '), findsOneWidget);
       expect(find.text('Did your device respond?'), findsNothing);
       await _sendAndAnswer(tester, yes: true);
       expect(bridge.transmissions, hasLength(2));

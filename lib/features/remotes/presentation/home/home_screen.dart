@@ -18,6 +18,7 @@ import '../../application/code_catalog_providers.dart';
 import '../../application/saved_remotes_controller.dart';
 import '../../application/setup_controller.dart';
 import '../../domain/code_catalog.dart';
+import '../../domain/code_set.dart';
 import '../../domain/device_category.dart';
 import '../../domain/room_presets.dart';
 import '../../domain/saved_remote.dart';
@@ -407,8 +408,7 @@ class _NavIconButton extends StatelessWidget {
               borderColor: AppColors.glassBorder(brightness),
               child: LucideIcon(
                 icon,
-                size:
-                    AppSizes.iconContainerSm * AppSizes.iconGlyphRatio,
+                size: AppSizes.iconContainerSm * AppSizes.iconGlyphRatio,
                 color: colors.onSurface,
               ),
             ),
@@ -617,12 +617,12 @@ class _HomeSections extends ConsumerWidget {
     }
   }
 
-  void _openRemote(
+  Future<void> _openRemote(
     BuildContext context,
     WidgetRef ref,
     SavedRemote remote,
     Object heroTag,
-  ) {
+  ) async {
     final reduceMotion = ref.read(uiSettingsProvider).reduceMotion;
     if (remote.isCustom) {
       Navigator.of(context).push(
@@ -633,7 +633,13 @@ class _HomeSections extends ConsumerWidget {
       );
       return;
     }
-    final codeSet = catalog.codeSetById(remote.codeSetId);
+    final direct = catalog.codeSetById(remote.codeSetId);
+    final CodeSet? codeSet = direct != null && !direct.isMetadataOnly
+        ? direct
+        : await ref.read(codeSetByIdProvider(remote.codeSetId).future);
+    if (!context.mounted) {
+      return;
+    }
     if (codeSet == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -1220,40 +1226,40 @@ class _FloatingDock extends StatelessWidget {
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _DockItem(
-                key: const Key('dock-home'),
-                icon: AppLucide.house,
-                label: 'Home',
-                active: true,
-                onTap: onHome,
+            children: [
+              Expanded(
+                child: _DockItem(
+                  key: const Key('dock-home'),
+                  icon: AppLucide.house,
+                  label: 'Home',
+                  active: true,
+                  onTap: onHome,
+                ),
               ),
-            ),
-            Expanded(
-              child: _DockItem(
-                key: const Key('open-macros'),
-                icon: AppLucide.workflow,
-                label: 'Macros',
-                onTap: onMacros,
+              Expanded(
+                child: _DockItem(
+                  key: const Key('open-macros'),
+                  icon: AppLucide.workflow,
+                  label: 'Macros',
+                  onTap: onMacros,
+                ),
               ),
-            ),
-            Expanded(
-              child: _DockItem(
-                key: const Key('open-backup'),
-                icon: AppLucide.backup,
-                label: 'Backup',
-                onTap: onBackup,
+              Expanded(
+                child: _DockItem(
+                  key: const Key('open-backup'),
+                  icon: AppLucide.backup,
+                  label: 'Backup',
+                  onTap: onBackup,
+                ),
               ),
-            ),
-            Expanded(
-              child: _DockItem(
-                key: const Key('open-ir-test'),
-                icon: AppLucide.radioTower,
-                label: 'IR test',
-                onTap: onIrTest,
+              Expanded(
+                child: _DockItem(
+                  key: const Key('open-ir-test'),
+                  icon: AppLucide.radioTower,
+                  label: 'IR test',
+                  onTap: onIrTest,
+                ),
               ),
-            ),
             ],
           ),
         ),

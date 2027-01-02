@@ -1,0 +1,63 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/Sony/Boombox/68,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: MODE
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 11 00 00 00
+#
+name: VOLUME +
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 12 00 00 00
+#
+name: VOLUME -
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 13 00 00 00
+#
+name: POWER
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 15 00 00 00
+#
+name: SOUND
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 30 00 00 00
+#
+name: MEGA BASS
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 3F 00 00 00
+#
+name: FUNCTION
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 47 00 00 00
+#
+name: SLEEP
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 60 00 00 00
+#
+name: STANDBY
+type: parsed
+protocol: SIRC15
+address: 44 00 00 00
+command: 61 00 00 00
+#

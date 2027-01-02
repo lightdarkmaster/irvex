@@ -1,0 +1,93 @@
+Filetype: IR signals file
+Version: 1
+#
+# Generated from probonopd/irdb at pinned commit
+# 3d8325f2e32d3a392220c02ebc1ada29fb03b3e6
+# Source: codes/Marantz/Plasma/80,-1.csv
+# Contains/accesses irdb by Simon Peter and contributors, used under permission.
+# See https://github.com/probonopd/irdb for licensing details.
+#
+name: INPUT
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 09 00 00 00
+#
+name: MUTE
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 0B 00 00 00
+#
+name: RECAL
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 10 00 00 00
+#
+name: VOLUME +
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 12 00 00 00
+#
+name: INPUT: RGB 2
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 13 00 00 00
+#
+name: VOLUME -
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 15 00 00 00
+#
+name: POWER
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 17 00 00 00
+#
+name: INPUT: VIDEO 1
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 21 00 00 00
+#
+name: MENU
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 53 00 00 00
+#
+name: CURSOR UP
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 70 00 00 00
+#
+name: CURSOR DOWN
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 71 00 00 00
+#
+name: CURSOR RIGHT
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 72 00 00 00
+#
+name: CURSOR LEFT
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: 73 00 00 00
+#
+name: INPUT: RGB 1
+type: parsed
+protocol: NEC
+address: 50 00 00 00
+command: A1 00 00 00
+#

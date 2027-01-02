@@ -69,6 +69,7 @@ flutter:
     - assets/irdb/
     - assets/irdb/tv/
     - assets/irdb/devices/
+    - assets/irdb/catalog/
     - assets/icons/3d/
     - assets/icons/lucide/
 

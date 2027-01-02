@@ -166,6 +166,7 @@ class _TestScreenState extends ConsumerState<TestScreen> {
   }
 
   void _openRemote(CodeSet codeSet) {
+    ref.read(confirmedCodeSetsProvider.notifier).confirm(codeSet.id);
     Navigator.of(context).pushReplacement(
       RemotePageRoute<void>(
         reduceMotion: ref.read(uiSettingsProvider).reduceMotion,
@@ -204,27 +205,37 @@ class _TestScreenState extends ConsumerState<TestScreen> {
   @override
   Widget build(BuildContext context) {
     final draft = ref.watch(setupControllerProvider);
-    final catalogAsync = ref.watch(codeCatalogProvider);
     final capabilitiesAsync = ref.watch(irCapabilitiesProvider);
     final canSend = capabilitiesAsync.value?.hasEmitter ?? false;
     final category = draft.category;
     final accent = category?.accent ?? Theme.of(context).colorScheme.primary;
+    final brand = draft.brand;
+    final codeSetsAsync = category != null && brand != null
+        ? ref.watch(brandCodeSetsProvider((category: category, brand: brand)))
+        : const AsyncValue<List<CodeSet>>.data(<CodeSet>[]);
 
     return SetupPageScaffold(
       title: 'Test code set',
       step: 2,
       accentColor: accent,
-      child: catalogAsync.when(
+      child: codeSetsAsync.when(
         loading: () =>
             const FriendlyLoadingView(message: 'Loading test code sets…'),
         error: (error, _) => FriendlyErrorView(
           title: 'Couldn’t load code sets',
           message:
               'The local IR catalog could not be read. Try loading it again.',
-          onRetry: () => ref.invalidate(codeCatalogProvider),
+          onRetry: () {
+            ref.invalidate(codeCatalogProvider);
+            if (category != null && brand != null) {
+              ref.invalidate(
+                brandCodeSetsProvider((category: category, brand: brand)),
+              );
+            }
+          },
         ),
-        data: (catalog) {
-          if (category == null || draft.brand == null) {
+        data: (codeSets) {
+          if (category == null || brand == null) {
             return FriendlyEmptyView(
               icon: Icons.touch_app_rounded,
               title: 'Choose a brand first',
@@ -236,7 +247,6 @@ class _TestScreenState extends ConsumerState<TestScreen> {
               ),
             );
           }
-          final codeSets = catalog.codeSetsFor(category, draft.brand!);
           if (codeSets.isEmpty) {
             return FriendlyEmptyView(
               icon: Icons.search_off_rounded,
@@ -292,6 +302,9 @@ class _TestScreenState extends ConsumerState<TestScreen> {
           final actionId = isConfirm ? confirmAction : primaryAction;
           final spec = template.specFor(actionId);
 
+          final confirmed = ref
+              .watch(confirmedCodeSetsProvider)
+              .contains(codeSet.id);
           return _TestBody(
             category: category,
             codeSet: codeSet,
@@ -299,6 +312,9 @@ class _TestScreenState extends ConsumerState<TestScreen> {
             index: index,
             isConfirm: isConfirm,
             actionSpec: spec,
+            verificationLabel: confirmed
+                ? 'Confirmed on this device'
+                : codeSet.verificationStatus.label,
             canSend: canSend,
             isSending: _isSending && _sendingActionId == actionId,
             hasSent: _hasSentInStep,
@@ -339,6 +355,7 @@ class _TestBody extends StatelessWidget {
     required this.index,
     required this.isConfirm,
     required this.actionSpec,
+    required this.verificationLabel,
     required this.canSend,
     required this.isSending,
     required this.hasSent,
@@ -354,6 +371,7 @@ class _TestBody extends StatelessWidget {
   final int index;
   final bool isConfirm;
   final RemoteActionSpec actionSpec;
+  final String verificationLabel;
   final bool canSend;
   final bool isSending;
   final bool hasSent;
@@ -406,6 +424,7 @@ class _TestBody extends StatelessWidget {
           index: index,
           total: codeSets.length,
           accent: accent,
+          verificationLabel: verificationLabel,
         ),
         const SizedBox(height: AppSpacing.s16),
         SurfaceCard(
@@ -508,7 +527,9 @@ class _TestBody extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: accent,
                           foregroundColor: foregroundOnAccent,
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.s8,
+                          ),
                           minimumSize: const Size(48, 56),
                         ),
                         child: const FittedBox(
@@ -523,7 +544,9 @@ class _TestBody extends StatelessWidget {
                         key: const Key('test-answer-no'),
                         onPressed: onAnswerNo,
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.s8,
+                          ),
                           minimumSize: const Size(48, 56),
                         ),
                         child: const FittedBox(
@@ -571,6 +594,7 @@ class _ProgressCard extends StatelessWidget {
     required this.index,
     required this.total,
     required this.accent,
+    required this.verificationLabel,
   });
 
   final String brand;
@@ -578,6 +602,7 @@ class _ProgressCard extends StatelessWidget {
   final int index;
   final int total;
   final Color accent;
+  final String verificationLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -634,6 +659,17 @@ class _ProgressCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            verificationLabel,
+            key: const Key('test-verification-status'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w600,
             ),
