@@ -18,6 +18,10 @@ class IrvexApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      // Share one backdrop layer across all glass surfaces so multiple
+      // BackdropFilters in a route do not each sample the same backdrop.
+      builder: (context, child) =>
+          BackdropGroup(child: child ?? const SizedBox.shrink()),
       home: const HomeScreen(),
     );
   }

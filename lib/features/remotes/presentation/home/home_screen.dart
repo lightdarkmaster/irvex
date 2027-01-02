@@ -200,9 +200,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       systemOverlayStyle: dark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
-      flexibleSpace: LayoutBuilder(
-        builder: (context, constraints) {
-          final topPadding = MediaQuery.paddingOf(context).top;
+      flexibleSpace: GlassBarFill(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final topPadding = MediaQuery.paddingOf(context).top;
           final collapsed = AppSizes.navToolbarHeight + topPadding;
           final expanded = AppSizes.navExpandedHeight + topPadding;
           final t =
@@ -233,68 +234,67 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             letterSpacing: -0.3 - 0.5 * t,
           );
 
-          return GlassBarFill(
-            child: Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
-                Positioned(
-                  top: topPadding + AppSpacing.s16,
-                  left: AppSpacing.s16,
-                  right: AppSpacing.s64,
-                  child: Opacity(
-                    opacity: brandOpacity,
-                    child: const _BrandMark(),
-                  ),
+          return Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned(
+                top: topPadding + AppSpacing.s16,
+                left: AppSpacing.s16,
+                right: AppSpacing.s64,
+                child: Opacity(
+                  opacity: brandOpacity,
+                  child: const _BrandMark(),
                 ),
-                if (subtitle != null)
-                  Positioned(
-                    left: AppSpacing.s16,
-                    right: AppSpacing.s16,
-                    bottom: (constraints.maxHeight - titleTop) + AppSpacing.s8,
-                    child: Opacity(
-                      opacity: subtitleOpacity,
-                      child: Transform.translate(
-                        offset: Offset(0, (1 - t) * AppSpacing.s8),
-                        child: Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.label.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+              ),
+              if (subtitle != null)
+                Positioned(
+                  left: AppSpacing.s16,
+                  right: AppSpacing.s16,
+                  bottom: (constraints.maxHeight - titleTop) + AppSpacing.s8,
+                  child: Opacity(
+                    opacity: subtitleOpacity,
+                    child: Transform.translate(
+                      offset: Offset(0, (1 - t) * AppSpacing.s8),
+                      child: Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.label.copyWith(
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ),
                   ),
-                Positioned(
-                  top: titleTop,
-                  left: AppSpacing.s16,
-                  right: AppSpacing.s64,
-                  child: Text(
-                    'Remotes',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: titleStyle,
-                  ),
                 ),
-                Positioned(
-                  top: topPadding + (AppSizes.navToolbarHeight - 48) / 2,
-                  right: AppSpacing.s8,
-                  child: _NavIconButton(
-                    key: const Key('theme-mode-toggle'),
-                    tooltip: themeMode == ThemeMode.dark
-                        ? 'Switch to light theme'
-                        : 'Switch to dark theme',
-                    icon: themeMode == ThemeMode.dark
-                        ? AppLucide.sun
-                        : AppLucide.moon,
-                    onTap: () => ref.read(themeModeProvider.notifier).toggle(),
-                  ),
+              Positioned(
+                top: titleTop,
+                left: AppSpacing.s16,
+                right: AppSpacing.s64,
+                child: Text(
+                  'Remotes',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: titleStyle,
                 ),
-              ],
-            ),
+              ),
+              Positioned(
+                top: topPadding + (AppSizes.navToolbarHeight - 48) / 2,
+                right: AppSpacing.s8,
+                child: _NavIconButton(
+                  key: const Key('theme-mode-toggle'),
+                  tooltip: themeMode == ThemeMode.dark
+                      ? 'Switch to light theme'
+                      : 'Switch to dark theme',
+                  icon: themeMode == ThemeMode.dark
+                      ? AppLucide.sun
+                      : AppLucide.moon,
+                  onTap: () => ref.read(themeModeProvider.notifier).toggle(),
+                ),
+              ),
+            ],
           );
         },
+        ),
       ),
     );
   }

@@ -622,14 +622,14 @@ class _MetallicDpadPainter extends CustomPainter {
       outer,
       Paint()
         ..color = Colors.black.withValues(alpha: 0.58)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 15),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 10),
     );
     canvas.drawCircle(
       center + const Offset(0, 3),
       outer,
       Paint()
         ..color = Colors.black.withValues(alpha: 0.5)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3),
     );
 
     // Plate thickness and brushed metal face, lit from the top-left.
@@ -817,7 +817,7 @@ class _MetallicDpadPainter extends CustomPainter {
         okRadius - 1.5,
         Paint()
           ..color = Colors.black.withValues(alpha: 0.55)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
       canvas.drawCircle(
         okCenter,
@@ -1267,13 +1267,13 @@ class _RockerPainter extends CustomPainter {
       capsule.shift(const Offset(0, 8)),
       Paint()
         ..color = Colors.black.withValues(alpha: 0.55)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 11),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 8),
     );
     canvas.drawRRect(
       capsule.shift(const Offset(0, 3)),
       Paint()
         ..color = Colors.black.withValues(alpha: 0.48)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2),
     );
 
     // Side wall (thickness).

@@ -280,8 +280,12 @@ class _GenericFixedRemoteScreenState
         flexibleSpace: ClipRect(
           child: settings.flatMode
               ? appBarFill
-              : BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              : BackdropFilter.grouped(
+                  filter: ui.ImageFilter.blur(
+                    sigmaX: AppEffects.glassBlur,
+                    sigmaY: AppEffects.glassBlur,
+                    tileMode: TileMode.mirror,
+                  ),
                   child: appBarFill,
                 ),
         ),
@@ -505,7 +509,7 @@ class _GenericFixedRemoteScreenState
                             vertical: AppSpacing.s8,
                           ),
                           borderRadius: 18,
-                          blur: 16,
+                          blur: 10,
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

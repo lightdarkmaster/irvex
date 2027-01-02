@@ -228,13 +228,22 @@ abstract final class AppTypography {
   }
 }
 
-/// Motion stays inside 200–350 ms and is disabled by reduced-motion settings.
+/// Short, responsive motion used across the app. Every duration stays well
+/// under the reduced-motion threshold; reduced-motion users get instant states.
 abstract final class AppMotion {
-  static const Duration fast = Duration(milliseconds: 200);
-  static const Duration medium = Duration(milliseconds: 280);
-  static const Duration page = Duration(milliseconds: 320);
-  static const Duration pageReverse = Duration(milliseconds: 260);
+  static const Duration fast = Duration(milliseconds: 140);
+  static const Duration medium = Duration(milliseconds: 200);
+  static const Duration page = Duration(milliseconds: 240);
+  static const Duration pageReverse = Duration(milliseconds: 180);
+  static const Duration entrance = Duration(milliseconds: 420);
   static const Curve emphasized = Curves.easeOutCubic;
+}
+
+/// Shared visual-effect budgets. Lower blur radii keep the glass look while
+/// cutting per-frame GPU sampling work on low-end devices.
+abstract final class AppEffects {
+  static const double glassBlur = 10;
+  static const double sheetBlur = 12;
 }
 
 /// Bundled 3D artwork from Microsoft Fluent Emoji 3D (MIT).

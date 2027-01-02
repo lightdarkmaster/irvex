@@ -324,22 +324,27 @@ class _RemoteButtonState extends ConsumerState<RemoteButton>
               child: SizedBox(
                 width: widget.size,
                 height: widget.size,
-                child: CustomPaint(
-                  painter: painter,
-                  child: AnimatedBuilder(
-                    animation: _press.controller,
-                    builder: (context, child) {
-                      final p = _press.value.clamp(0.0, 1.0);
-                      return Transform.translate(
-                        offset: Offset(0, sink * p),
-                        child: Transform.scale(
-                          scale: 1 - 0.04 * p,
-                          child: Center(child: child),
-                        ),
-                      );
-                    },
-                    child: content,
+                child: AnimatedBuilder(
+                  animation: _press.controller,
+                  // The painted face is static and raster-cached; the spring
+                  // only updates a GPU transform per frame instead of
+                  // repainting gradients, rims and blurs on every tick.
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: painter,
+                      child: Center(child: content),
+                    ),
                   ),
+                  builder: (context, child) {
+                    final p = _press.value.clamp(0.0, 1.0);
+                    return Transform.translate(
+                      offset: Offset(0, sink * p),
+                      child: Transform.scale(
+                        scale: 1 - 0.04 * p,
+                        child: child,
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -367,8 +372,8 @@ Color _foregroundColor({
   return enabled ? base : base.withValues(alpha: 0.34);
 }
 
-/// Paints the convex physical key. It repaints directly from [pressed]'s
-/// [AnimationController], keeping the spring animation off the widget tree.
+/// Paints the convex physical key once per state change; the spring animation
+/// is handled by the transform around the cached painter layer.
 class _RemoteButtonPainter extends CustomPainter {
   _RemoteButtonPainter({
     required this.accentColor,
@@ -380,7 +385,7 @@ class _RemoteButtonPainter extends CustomPainter {
     required this.borderRadius,
     required this.pressed,
     required this.busy,
-  }) : super(repaint: pressed);
+  }) : super(repaint: null);
 
   final Color accentColor;
   final bool emphasized;
@@ -418,12 +423,12 @@ class _RemoteButtonPainter extends CustomPainter {
         ..color = (emphasized ? accentColor : Colors.black).withValues(
           alpha: (emphasized ? 0.34 : 0.5) - p * 0.14,
         )
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * 0.095);
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * 0.065);
       canvas.drawRRect(face.shift(Offset(0, shadowOffset)), shadowPaint);
 
       final contactPaint = Paint()
         ..color = Colors.black.withValues(alpha: 0.46 - p * 0.16)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * 0.035);
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * 0.025);
       canvas.drawRRect(face.shift(Offset(0, 2.2 - p * 0.8)), contactPaint);
     }
 
@@ -558,7 +563,7 @@ class _RemoteButtonPainter extends CustomPainter {
       // Soft accent glow around the primary button, kept tight for 60 fps.
       final glowPaint = Paint()
         ..color = accentColor.withValues(alpha: 0.22 - p * 0.08)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * 0.16);
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * 0.11);
       canvas.drawRRect(face.inflate(1.5), glowPaint);
       canvas.drawRRect(face, facePaint);
     }

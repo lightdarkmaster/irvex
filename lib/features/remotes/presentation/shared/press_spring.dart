@@ -21,7 +21,7 @@ class PressSpring {
     }
     controller.animateWith(
       SpringSimulation(
-        const SpringDescription(mass: 1, stiffness: 560, damping: 30),
+        const SpringDescription(mass: 1, stiffness: 760, damping: 36),
         controller.value,
         target,
         controller.velocity,

@@ -110,7 +110,9 @@ class TvRemoteSlab extends StatelessWidget {
   }
 }
 
-/// Paints the remote body and repaints directly from [tilt] and [ledBlink].
+/// Paints the remote body and repaints directly from [ledBlink]. Sensor tilt
+/// is applied as a cheap GPU transform around the cached body layer instead of
+/// repainting the shader, gradients and shadows on every accelerometer sample.
 class TvRemoteBodyPainter extends CustomPainter {
   TvRemoteBodyPainter({
     required this.brand,
@@ -120,7 +122,7 @@ class TvRemoteBodyPainter extends CustomPainter {
     required this.tilt,
     required this.shader,
     required this.flatMode,
-  }) : super(repaint: Listenable.merge(<Listenable?>[tilt, ledBlink]));
+  }) : super(repaint: ledBlink);
 
   final String brand;
   final Color accentColor;
@@ -162,7 +164,7 @@ class TvRemoteBodyPainter extends CustomPainter {
     // Ambient accent bounce behind the device, kept subtle.
     final ambientPaint = Paint()
       ..color = accentColor.withValues(alpha: 0.1)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 42);
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 24);
     canvas.drawRRect(
       bodyRRect.inflate(2).shift(const Offset(0, 12)),
       ambientPaint,
@@ -171,11 +173,11 @@ class TvRemoteBodyPainter extends CustomPainter {
     // Layered drop shadows toward the bottom-right of the top-left light.
     final farShadow = Paint()
       ..color = Colors.black.withValues(alpha: 0.62)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 28);
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 16);
     canvas.drawRRect(bodyRRect.shift(const Offset(0, 13)), farShadow);
     final nearShadow = Paint()
       ..color = Colors.black.withValues(alpha: 0.56)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 9);
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5);
     canvas.drawRRect(bodyRRect.shift(const Offset(0, 5)), nearShadow);
 
     // Tapered side wall gives the slab visible thickness at the bottom edge.
@@ -362,7 +364,7 @@ class TvRemoteBodyPainter extends CustomPainter {
             const Color(0xFFFF4A3A),
             0.45,
           )!.withValues(alpha: 0.55 * blink)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 9),
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6),
       );
     }
     canvas.drawCircle(center, 6.2, Paint()..color = const Color(0xFF040506));
@@ -427,7 +429,6 @@ class TvRemoteBodyPainter extends CustomPainter {
     return oldDelegate.brand != brand ||
         oldDelegate.accentColor != accentColor ||
         oldDelegate.finish != finish ||
-        oldDelegate.tilt != tilt ||
         oldDelegate.ledBlink != ledBlink ||
         oldDelegate.shader != shader ||
         oldDelegate.flatMode != flatMode;

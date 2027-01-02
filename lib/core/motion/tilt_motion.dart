@@ -44,9 +44,12 @@ class TiltMotion extends ChangeNotifier implements ValueListenable<Offset> {
     }
 
     try {
+      // The tilt reflection is intentionally subtle. Sampling at the UI
+      // interval (instead of game interval) cuts sensor work and repaints by
+      // roughly 3x while keeping the motion smooth enough for a passive effect.
       final source =
           stream ??
-          accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval);
+          accelerometerEventStream(samplingPeriod: SensorInterval.uiInterval);
       _subscription = source.listen(
         _onEvent,
         onError: (Object _, StackTrace _) {},
@@ -69,7 +72,9 @@ class TiltMotion extends ChangeNotifier implements ValueListenable<Offset> {
     );
     _target = next;
     final blended = Offset.lerp(_value, _target, 0.2)!;
-    if ((blended - _value).distanceSquared < 0.00002) {
+    // Coalesce imperceptible sensor noise so we do not schedule a repaint for
+    // every accelerometer sample.
+    if ((blended - _value).distanceSquared < 0.000005) {
       return;
     }
     _value = blended;

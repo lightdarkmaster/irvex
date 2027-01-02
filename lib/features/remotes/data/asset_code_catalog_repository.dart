@@ -58,6 +58,12 @@ class AssetSampleCodeCatalogRepository implements LazyCodeCatalogRepository {
 
   AssetBundle get _assets => _bundle ?? rootBundle;
 
+  /// Decoded manifest cache. The manifest is immutable for a given asset
+  /// bundle; caching it avoids re-reading and JSON-decoding the ~1 MB catalog
+  /// index every time a brand or saved remote opens.
+  static final Expando<_ManifestData> _manifestCache =
+      Expando<_ManifestData>('irvex-catalog-manifest');
+
   /// Reads an asset as UTF-8 text without [AssetBundle.loadString].
   ///
   /// `loadString` hands large assets to an isolate to decode, which stalls in
@@ -71,6 +77,10 @@ class AssetSampleCodeCatalogRepository implements LazyCodeCatalogRepository {
   }
 
   Future<_ManifestData> _readManifest() async {
+    final cached = _manifestCache[this];
+    if (cached != null) {
+      return cached;
+    }
     final rawManifest = await _loadText(manifestAsset);
     final decoded = jsonDecode(rawManifest);
     if (decoded is! Map<String, dynamic>) {
@@ -136,11 +146,13 @@ class AssetSampleCodeCatalogRepository implements LazyCodeCatalogRepository {
     final entries = <Map<String, dynamic>>[
       for (final rawCodeSet in rawCodeSets) _asMap(rawCodeSet, 'codeSets[]'),
     ];
-    return _ManifestData(
+    final manifestData = _ManifestData(
       database: database,
       popularBrands: popularBrands,
       entries: entries,
     );
+    _manifestCache[this] = manifestData;
+    return manifestData;
   }
 
   @override

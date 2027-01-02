@@ -282,8 +282,12 @@ class _AcRemoteScreenState extends ConsumerState<AcRemoteScreen> {
         flexibleSpace: ClipRect(
           child: settings.flatMode
               ? appBarFill
-              : BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              : BackdropFilter.grouped(
+                  filter: ui.ImageFilter.blur(
+                    sigmaX: AppEffects.glassBlur,
+                    sigmaY: AppEffects.glassBlur,
+                    tileMode: TileMode.mirror,
+                  ),
                   child: appBarFill,
                 ),
         ),
@@ -1286,14 +1290,14 @@ class _TemperatureDialPainter extends CustomPainter {
         radius,
         Paint()
           ..color = Colors.black.withValues(alpha: 0.55)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
       );
       canvas.drawCircle(
         center + const Offset(0, 4),
         radius,
         Paint()
           ..color = Colors.black.withValues(alpha: 0.45)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
     }
 
@@ -1403,7 +1407,7 @@ class _TemperatureDialPainter extends CustomPainter {
         13,
         Paint()
           ..color = Colors.black.withValues(alpha: 0.5)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
     }
     canvas.drawCircle(

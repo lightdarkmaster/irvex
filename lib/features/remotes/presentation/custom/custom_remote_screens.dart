@@ -278,8 +278,12 @@ class _CustomRemoteScreenState extends ConsumerState<CustomRemoteScreen> {
         flexibleSpace: ClipRect(
           child: flatMode
               ? Container(color: glassFill)
-              : BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              : BackdropFilter.grouped(
+                  filter: ui.ImageFilter.blur(
+                    sigmaX: AppEffects.glassBlur,
+                    sigmaY: AppEffects.glassBlur,
+                    tileMode: TileMode.mirror,
+                  ),
                   child: Container(color: glassFill),
                 ),
         ),

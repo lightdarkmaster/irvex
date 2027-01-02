@@ -16,7 +16,7 @@ class GlassPanel extends ConsumerWidget {
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.s16),
     this.borderRadius = AppRadii.lg,
-    this.blur = 24,
+    this.blur = AppEffects.glassBlur,
     this.tint,
     this.borderColor,
     this.shadows = true,
@@ -73,8 +73,8 @@ class GlassPanel extends ConsumerWidget {
             ? [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: dark ? 0.34 : 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
                 ),
               ]
             : null,
@@ -82,11 +82,17 @@ class GlassPanel extends ConsumerWidget {
       child: child,
     );
 
-    return ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: panel,
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter.grouped(
+          filter: ui.ImageFilter.blur(
+            sigmaX: blur,
+            sigmaY: blur,
+            tileMode: TileMode.mirror,
+          ),
+          child: panel,
+        ),
       ),
     );
   }
@@ -185,11 +191,17 @@ class GlassSheetFrame extends ConsumerWidget {
       return constrained;
     }
 
-    return ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: constrained,
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter.grouped(
+          filter: ui.ImageFilter.blur(
+            sigmaX: AppEffects.sheetBlur,
+            sigmaY: AppEffects.sheetBlur,
+            tileMode: TileMode.mirror,
+          ),
+          child: constrained,
+        ),
       ),
     );
   }
@@ -202,7 +214,7 @@ class AmbientBackdropPainter extends CustomPainter {
     required this.dark,
     required this.flatMode,
     this.tilt,
-  }) : super(repaint: flatMode ? null : tilt);
+  }) : super(repaint: null);
 
   final Color accentColor;
   final bool dark;
@@ -226,7 +238,9 @@ class AmbientBackdropPainter extends CustomPainter {
       return;
     }
 
-    final t = tilt?.value ?? Offset.zero;
+    // Keep the full-screen backdrop static; tilt only animates the compact
+    // remote slab, avoiding a full-screen repaint on every sensor sample.
+    final t = Offset.zero;
     final shortest = size.shortestSide;
     final accentCenter = Offset(
       size.width * (0.16 + t.dx * 0.05),
@@ -279,7 +293,6 @@ class AmbientBackdropPainter extends CustomPainter {
   bool shouldRepaint(covariant AmbientBackdropPainter oldDelegate) {
     return oldDelegate.accentColor != accentColor ||
         oldDelegate.dark != dark ||
-        oldDelegate.flatMode != flatMode ||
-        oldDelegate.tilt != tilt;
+        oldDelegate.flatMode != flatMode;
   }
 }

@@ -80,7 +80,7 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
     );
     _entrance = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 760),
+      duration: AppMotion.entrance,
       value: settings.motionEnabled ? 0 : 1,
     );
     if (settings.motionEnabled) {
@@ -344,8 +344,12 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
         flexibleSpace: ClipRect(
           child: settings.flatMode
               ? appBarFill
-              : BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              : BackdropFilter.grouped(
+                  filter: ui.ImageFilter.blur(
+                    sigmaX: AppEffects.glassBlur,
+                    sigmaY: AppEffects.glassBlur,
+                    tileMode: TileMode.mirror,
+                  ),
                   child: appBarFill,
                 ),
         ),
@@ -444,11 +448,11 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
                           child: _StaggeredReveal(
                             animation: _entrance,
                             interval: const Interval(
-                              0.12,
-                              0.88,
+                              0.08,
+                              0.82,
                               curve: Curves.easeOutCubic,
                             ),
-                            offsetY: 28,
+                            offsetY: 22,
                             child: TvRemoteSlab(
                               brand: codeSet.brand,
                               accentColor: accent,
@@ -483,11 +487,11 @@ class _TvRemoteScreenState extends ConsumerState<TvRemoteScreen>
                   _StaggeredReveal(
                     animation: _entrance,
                     interval: const Interval(
-                      0.28,
-                      0.95,
+                      0.18,
+                      0.9,
                       curve: Curves.easeOutCubic,
                     ),
-                    offsetY: 18,
+                    offsetY: 14,
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s8, AppSpacing.s16, AppSpacing.s8 + bottomInset),
                       child: GlassPanel(
@@ -744,7 +748,7 @@ class _LimitedCodeSetNote extends StatelessWidget {
       key: const Key('remote-limited-note'),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s8),
       borderRadius: 18,
-      blur: 16,
+      blur: 10,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

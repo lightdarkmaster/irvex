@@ -15,7 +15,7 @@ class GlassSurface extends ConsumerWidget {
     required this.child,
     this.padding = EdgeInsets.zero,
     this.radius = AppRadii.lg,
-    this.blur = 24,
+    this.blur = AppEffects.glassBlur,
     this.tint,
     this.showBorder = true,
     this.showShadow = true,
@@ -82,8 +82,8 @@ class GlassSurface extends ConsumerWidget {
             ? [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: dark ? 0.34 : 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
                 ),
                 if (dark)
                   BoxShadow(
@@ -97,11 +97,17 @@ class GlassSurface extends ConsumerWidget {
       child: child,
     );
 
-    return ClipRRect(
-      borderRadius: radiusValue,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: panel,
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: radiusValue,
+        child: BackdropFilter.grouped(
+          filter: ui.ImageFilter.blur(
+            sigmaX: blur,
+            sigmaY: blur,
+            tileMode: TileMode.mirror,
+          ),
+          child: panel,
+        ),
       ),
     );
   }
@@ -110,7 +116,11 @@ class GlassSurface extends ConsumerWidget {
 /// Edge-to-edge glass fill for the collapsing navigation bar. It only clips
 /// and blurs behind the bar itself so scrolling content passes underneath.
 class GlassBarFill extends ConsumerWidget {
-  const GlassBarFill({super.key, required this.child, this.blur = 24});
+  const GlassBarFill({
+    super.key,
+    required this.child,
+    this.blur = AppEffects.glassBlur,
+  });
 
   final Widget child;
   final double blur;
@@ -156,10 +166,16 @@ class GlassBarFill extends ConsumerWidget {
       child: child,
     );
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: panel,
+    return RepaintBoundary(
+      child: ClipRect(
+        child: BackdropFilter.grouped(
+          filter: ui.ImageFilter.blur(
+            sigmaX: blur,
+            sigmaY: blur,
+            tileMode: TileMode.mirror,
+          ),
+          child: panel,
+        ),
       ),
     );
   }

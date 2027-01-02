@@ -428,7 +428,16 @@ Defined in `lib/app/theme/design_tokens.dart` and documented with previews in
 - **On-demand catalog parsing:** the startup manifest index exposes brands and
   counts without parsing imported `.ir` sources; a brand's code sets are parsed
   only when selected (and off-main-thread in release/profile builds via
-  `Isolate.run`) so startup stays fast.
+  `Isolate.run`) so startup stays fast. The decoded manifest is cached per
+  asset bundle so opening saved remotes does not re-decode the JSON index.
+- **Bounded GPU work:** glass surfaces share a `BackdropGroup` layer with capped
+  blur radii and repaint boundaries; remote buttons cache their painted face
+  and animate with a GPU transform; the TV slab tilts via a cached transform
+  instead of repainting the shader on every accelerometer sample. Tilt is
+  sampled at the UI interval and the full-screen ambient backdrop stays static.
+- **Snappy motion:** shared fast/medium/page timings are 140 / 200 / 240 ms,
+  the press spring is stiffer, and reduced-motion/flat low-power modes still
+  make every transition instant.
 - **Serial native transmit worker:** `ConsumerIrManager.transmit` blocks for the
   full pattern duration. A single dedicated Kotlin thread keeps the UI
   responsive while preserving strict command order and timing.
